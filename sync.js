@@ -152,6 +152,7 @@
   }
 
   function init() {
+    if (!configured) return; // نسخة الجهاز فقط: بلا زر مزامنة
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     btn = el('<button id="ljc" type="button" aria-label="المزامنة والحساب"><i></i><span></span></button>');
     dlg = document.createElement('dialog'); dlg.id = 'ljd'; dlg.dir = 'rtl';
