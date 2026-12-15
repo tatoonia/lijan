@@ -116,14 +116,14 @@ main#app{padding:0}
 .tb{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;padding:18px 24px;border-radius:24px;color:#fff;background:linear-gradient(120deg,#082f63 0%,#0b5cad 55%,#3a9be0 100%);box-shadow:0 10px 30px #0b5cad33;overflow:hidden}
 .tb::before{content:"";position:absolute;inset:auto -60px -90px auto;width:260px;height:260px;border-radius:50%;background:#ffffff14}
 .tb::after{content:"";position:absolute;inset:-80px auto auto -40px;width:200px;height:200px;border-radius:50%;background:#ffffff10}
-.tb .mn{font-size:14px;line-height:1.7;font-weight:700;z-index:1}
+.tb .mn{font-size:14px;line-height:1.7;font-weight:700;z-index:1;text-align:center}
 .tb .mn span{display:block;font-weight:500;opacity:.9}
 .tb .lg{z-index:1;background:#fff;border-radius:18px;padding:8px 16px;display:grid;place-items:center;box-shadow:0 4px 14px #0003}
 .tb .lg img{height:62px;display:block}
-.tb .us{z-index:1;text-align:end;display:grid;gap:4px;justify-items:end}
+.tb .us{z-index:1;text-align:center;display:grid;gap:4px;justify-items:center}
 .tb .us h1{font-size:24px;font-weight:800;color:#fff;text-decoration:none}
 .tb .us .p{font-size:14px;opacity:.92}
-.tb .us .sr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tb .us .sr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
 .tb select{background:#ffffff22;border:1px solid #ffffff55;color:#fff;border-radius:999px;padding:4px 12px;min-height:38px;font-size:14px;max-width:230px}
 .tb select option{color:#101826}
 .tb .btn{min-height:38px;border-radius:999px;background:#ffffff22;border-color:#ffffff55;color:#fff;padding:4px 14px;font-size:14px}
@@ -170,7 +170,7 @@ nav.chips a.done b{background:#17804a}
 .tg a .ov span{font-size:13.5px;opacity:.92}
 .fab{position:fixed;bottom:22px;inset-inline-start:22px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#f28c28,#e0601a);display:grid;place-items:center;box-shadow:0 8px 20px #e0601a66;z-index:20;border:3px solid #fff}
 .fab svg{width:26px;height:26px}
-@media(max-width:760px){.tb{grid-template-columns:auto minmax(0,1fr);padding:14px}.tb .mn{display:none}.tb .us{text-align:start;justify-items:start}.tb .us .sr{justify-content:flex-start}.tb .lg img{height:48px}.bn{font-size:20px}}
+@media(max-width:760px){.tb{grid-template-columns:auto minmax(0,1fr);padding:14px}.tb .mn{display:none}.tb .us{text-align:center;justify-items:center}.tb .us .sr{justify-content:center}.tb .lg img{height:48px}.bn{font-size:20px}}
 @media print{.tb,nav.chips,.fab{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -732,7 +732,7 @@ let view=(location.hash||'#home').slice(1);if(view!=='home'&&!STEPS.some(s=>s[0]
 let ui={dslot:null,rslot:null,dcom:null,inc:{type:'cheat',slot:'',stu:'',details:'',title:''},fG:'all',fC:'all',fM:'all',incOnly:null,blankK:null,sb:{start:'',days:5,per:1,t1:'07:30',t2:'10:00'},pslot:null,pslot2:'all',subEdit:-1,doc:'list',com:'all',grade:'all',lbl:'2x7',q:'',pending:null,mapCom:null,lblOff:0,cov:'ans',flowBy:'cls'};
 function renderSteps(){const done={day:Object.keys(S.att).length>0,reports:S.inc.length>0,stats:false,follow:Object.values(S.follow).some(Boolean),working:!!S.work?.length&&S.work.some(c=>c.members.length),proctors:Object.keys(S.proc).length>0,school:!!S.school.name,students:S.students.length>0,teachers:S.teachers.length>0,schedule:SR().length>0,committees:S.coms.length>0&&!S.stale,prints:false,classes:S.students.length>0};
  renderSteps.done=done;const s=S.school,w=W();document.body.classList.toggle('h',view==='home');
- $('#tb').innerHTML=`<div class="mn">المملكة العربية السعودية<span>وزارة التعليم</span><span>${esc(s.dept||'إدارة التعليم')}</span><span>${esc(s.name||'اسم المدرسة')}</span></div><a class="lg" href="#home" aria-label="الرئيسية"><img src="${esc(s.logo||MOE_LOGO)}" alt="شعار وزارة التعليم"></a><div class="us"><a href="#home" style="text-decoration:none"><h1>لجان الاختبارات</h1></a><div class="p">${s.principal?esc(w.mgr)+': '+esc(s.principal):esc(s.term||'')+' '+esc(yearS())}</div><div class="sr"><select id="seasonSel" aria-label="موسم الاختبارات"></select><button class="btn" data-a="newSeason">موسم جديد</button><span class="sv" id="saveState">محفوظ</span></div></div>`;
+ $('#tb').innerHTML=`<div class="mn">المملكة العربية السعودية<span>وزارة التعليم</span><span>${esc(s.dept||'إدارة التعليم')}</span><span>${esc(s.name||'اسم المدرسة')}</span></div><a class="lg" href="#home" aria-label="الرئيسية"><img src="${esc(s.logo||MOE_LOGO)}" alt="شعار وزارة التعليم"></a><div class="us"><a href="#home" style="text-decoration:none"><h1>لجان الاختبارات</h1></a><div class="p">${s.principal?esc(w.mgr)+': '+esc(s.principal):esc(s.term||'')+' '+esc(yearS())}</div><div class="sr"><select id="seasonSel" aria-label="العام الدراسي"></select><button class="btn" data-a="newSeason">عام دراسي جديد</button><span class="sv" id="saveState">محفوظ</span></div></div>`;
  $('#steps').innerHTML=STEPS.map(([k,t],i)=>`<a href="#${k}" class="${k===view?'on':''} ${done[k]?'done':''}"><b>${done[k]&&k!==view?'✓':i+1}</b>${t}</a>`).join('');
  $('#fab').innerHTML=view==='home'?`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${IP.home}"/></svg>`;
  $('#fab').setAttribute('href',view==='home'?'#school':'#home');$('#fab').setAttribute('aria-label',view==='home'?'تعديل بيانات المدرسة':'الرئيسية');
@@ -771,12 +771,12 @@ V.school=()=>{const s=S.school,w=W();const empty=!S.students.length;
  <div class="card"><h3>القيادات</h3><p class="note">من لا يوجد في مدرستك اتركه فارغًا، ويُحذف من النماذج.</p><div class="grid">
  ${inp('school.principal',w.mgr,s.principal)}${inp('school.depAff',w.depA,s.depAff)}${inp('school.depStu',w.depS,s.depStu)}${inp('school.depSch',w.depM,s.depSch||'')}${inp('school.counselor',w.cns,s.counselor)}
  </div></div>
- <div class="card"><h3>المواسم</h3><p class="note">لكل موسم اختبارات ملف مستقل. عند إنشاء موسم جديد تُنسخ بيانات المدرسة والمعلمين إليه.</p>${IN_ART?'':'<div class="warn">بياناتك محفوظة في هذا المتصفح على هذا الجهاز فقط. خذ «نسخة احتياطية» بعد كل عمل مهم، وبها تنقل بياناتك إلى جهاز آخر.</div>'}
- <div class="row"><button class="btn s" data-a="renameSeason">إعادة تسمية الموسم الحالي</button><button class="btn s" data-a="exportJson">نسخة احتياطية (ملف)</button><label class="btn s">استعادة من نسخة احتياطية<input type="file" accept=".json" id="jsonIn" class="hide"></label>${idx.seasons.length>1?'<button class="btn s" data-a="delSeason">حذف الموسم الحالي</button>':''}</div></div>
+ <div class="card"><h3>الأعوام الدراسية</h3><p class="note">لكل عام دراسي ملف مستقل. عند إنشاء عام دراسي جديد تُنسخ بيانات المدرسة والمعلمين إليه، ويبدأ بلا طلاب ولا لجان.</p>${IN_ART?'':'<div class="warn">بياناتك محفوظة في هذا المتصفح على هذا الجهاز فقط. خذ «نسخة احتياطية» بعد كل عمل مهم، وبها تنقل بياناتك إلى جهاز آخر.</div>'}
+ <div class="row"><button class="btn s" data-a="renameSeason">إعادة تسمية العام الحالي</button><button class="btn s" data-a="exportJson">نسخة احتياطية (ملف)</button><label class="btn s">استعادة من نسخة احتياطية<input type="file" accept=".json" id="jsonIn" class="hide"></label>${idx.seasons.length>1?'<button class="btn s" data-a="delSeason">حذف العام الحالي</button>':''}</div></div>
  ${nextBtn('school')}`};
 after.school=()=>{$('#logoIn')?.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.school.logo=c.toDataURL('image/png');save();render()};img.src=URL.createObjectURL(f)});
  bindJson()};
-function bindJson(){$('#jsonIn')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=fix(JSON.parse(await f.text()));if(!Array.isArray(d.students))throw 0;if(!await ask('ستُستبدل بيانات الموسم الحالي بمحتوى الملف. متابعة؟'))return;const t=S.title;S=d;S.title=t;save();render();toast('تمت الاستعادة')}catch(x){toast('الملف غير صالح')}})}
+function bindJson(){$('#jsonIn')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=fix(JSON.parse(await f.text()));if(!Array.isArray(d.students))throw 0;if(!await ask('ستُستبدل بيانات العام الحالي بمحتوى الملف. متابعة؟'))return;const t=S.title;S=d;S.title=t;save();render();toast('تمت الاستعادة')}catch(x){toast('الملف غير صالح')}})}
 after.home=bindJson;
 
 V.students=()=>{const w=W(),gs=grades();const by={};for(const s of S.students){const k=s.grade+'|'+s.cls;by[k]=(by[k]||0)+1}
@@ -1383,9 +1383,9 @@ const A={
  showCls(el){const[g,c]=el.dataset.k.split('|');ui.fG=g;ui.fC=c;ui.fM='all';ui.q='';location.hash='#students'},
  demo(){if(S.students.length)return;demo();location.hash='#home';render();toast('تم تحميل البيانات التجريبية وتوزيع اللجان')},
  rmLogo(){S.school.logo='';save();render()},
- async newSeason(){const t=await ask('اسم الموسم الجديد',true,'الفصل الدراسي الثاني '+hYear()+'هـ');if(!t)return;const id=uid();const n=blank(t);n.school={...S.school};n.teachers=JSON.parse(JSON.stringify(S.teachers));n.ins=S.ins;n.set={...S.set,starts:{}};idx.seasons.push({id,title:t});idx.cur=id;S=n;save();render();toast('تم إنشاء الموسم')},
- async renameSeason(){const t=await ask('اسم الموسم',true,S.title);if(!t)return;S.title=t;idx.seasons.find(s=>s.id===idx.cur).title=t;save();render()},
- async delSeason(){if(!await ask('حذف الموسم «'+S.title+'» وكل بياناته نهائيًا؟'))return;const id=idx.cur;idx.seasons=idx.seasons.filter(s=>s.id!==id);try{localStorage.removeItem('lj_s_'+id)}catch(e){}if(db)db.doc(`data/users/${uidC}/s_${id}`).delete().catch(()=>{});switchSeason(idx.seasons[0].id);LS.set('lj_idx',idx);push()},
+ async newSeason(){const ny=(parseInt(String(S.school.year||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))||parseInt(hYear())||1447)+1;const t=await ask('اسم العام الدراسي الجديد',true,'العام الدراسي '+ny+'هـ');if(!t)return;const id=uid();const n=blank(t);n.school={...S.school,year:String(ny),term:'الفصل الدراسي الأول'};n.teachers=JSON.parse(JSON.stringify(S.teachers));n.ins=S.ins;n.set={...S.set,starts:{}};idx.seasons.push({id,title:t});idx.cur=id;S=n;save();render();toast('تم إنشاء العام الدراسي الجديد')},
+ async renameSeason(){const t=await ask('اسم العام الدراسي',true,S.title);if(!t)return;S.title=t;idx.seasons.find(s=>s.id===idx.cur).title=t;save();render()},
+ async delSeason(){if(!await ask('حذف «'+S.title+'» وكل بياناته نهائيًا؟'))return;const id=idx.cur;idx.seasons=idx.seasons.filter(s=>s.id!==id);try{localStorage.removeItem('lj_s_'+id)}catch(e){}if(db)db.doc(`data/users/${uidC}/s_${id}`).delete().catch(()=>{});switchSeason(idx.seasons[0].id);LS.set('lj_idx',idx);push()},
  async exportJson(){try{await saveFile(`نسخة احتياطية - ${S.title} - ${new Date().toLocaleDateString('en-CA')}.json`,JSON.stringify(S));toast('تم حفظ النسخة')}catch(e){if(e?.code!=='declined')toast('تعذّر الحفظ')}},
  importOk(){const P=ui.pending;const miss=P.filter(b=>!b.perRow&&!b.grade);if(miss.length){toast('اختر الصف لكل ملف');return}
   const keys=new Set();const add=[];for(const b of P)for(const x of b.rows){const s={id:uid(),name:x.name,nid:x.nid,noor:x.noor,phone:x.phone,grade:x.grade||b.grade,cls:x.cls||b.cls||'1'};keys.add(s.grade+'|'+s.cls);add.push(s)}
