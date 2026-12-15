@@ -610,7 +610,7 @@ function ask(msg,withInput,def){return new Promise(res=>{const d=$('#dlg');$('#d
 function blank(title){return{v:1,t:0,title:title||('الفصل الدراسي الأول '+hYear()+'هـ'),
  school:{name:'',dept:'',gender:'b',stage:'m',principal:'',depAff:'',depStu:'',counselor:'',term:'الفصل الدراسي الأول',year:hYear(),logo:''},
  students:[],teachers:[],schedule:[],ins:DEF_INS,
- set:{cap:20,mode:'mix2',naming:'ord',seat:'range',seqStart:1,starts:{},cols:5,sort:'name',excl:[]},pr:{sort:'seat',fs:'m',hideId:false,lc:{c:3,r:8,w:70,h:35,mt:8,ms:7,gx:0,gy:0},ln:true,lg:true,lcom:true,lid:false},coms:[],stale:false,slots:[],work:null,corr:{},pset:{per:1,res:2},proc:{},att:{},inc:[],follow:{},lateLim:15}}
+ set:{cap:20,mode:'mix2',naming:'ord',seat:'range',seqStart:1,starts:{},cols:5,sort:'name',excl:[]},pr:{frame:'edu',sort:'seat',fs:'m',hideId:false,lc:{c:3,r:8,w:70,h:35,mt:8,ms:7,gx:0,gy:0},ln:true,lg:true,lcom:true,lid:false},coms:[],stale:false,slots:[],work:null,corr:{},pset:{per:1,res:2},proc:{},att:{},inc:[],follow:{},lateLim:15}}
 let idx=LS.get('lj_idx');
 if(!idx||!idx.seasons?.length){const id=uid();idx={cur:id,seasons:[{id,title:blank().title}]};LS.set('lj_idx',idx)}
 let S=LS.get('lj_s_'+idx.cur)||blank(idx.seasons.find(s=>s.id===idx.cur)?.title);
@@ -956,7 +956,7 @@ V.prints=()=>{const w=W();const D=DOCS;
  <div><div class="card"><div class="row">
  ${d.com?`<label class="f">اللجنة<select data-ui="com">${opt('all','كل اللجان',ui.com)}${S.coms.map((c,i)=>opt(i,comName(c),ui.com)).join('')}</select></label>`:''}
  ${d.grade?`<label class="f">الصف<select data-ui="grade">${opt('all','كل الصفوف',ui.grade)}${grades().map(g=>opt(g,g,ui.grade)).join('')}</select></label>`:''}
- ${d.cov?`<label class="f">نوع السجل<select data-ui="cov">${COV.map(x=>opt(x[0],x[1],ui.cov)).join('')}</select></label>`:''}${d.flow?`<label class="f">الصفوف في البيان<select data-ui="flowBy">${opt('cls','حسب الفصول (١/١، ١/٢…)',ui.flowBy)}${opt('com','حسب اللجان',ui.flowBy)}</select></label>`:''}${d.slot?`<label class="f">الفترة<select data-ui="pslot2">${opt('all','كل الفترات',ui.pslot2)}${examSlots().map(s=>opt(s.id,slotLabel(s),ui.pslot2)).join('')}</select></label>`:''}
+ <label class="f">إطار الصفحة<select data-bind="pr.frame">${[["edu","تعليمي ملوّن بزخارف الأركان"],["geo","هندسي منقّط"],["bands","شريطان أزرق وأخضر"],["double","خط مزدوج أسود"],["none","بدون إطار"]].map(([v,t])=>opt(v,t,S.pr.frame||"edu")).join("")}</select></label>${d.cov?`<label class="f">نوع السجل<select data-ui="cov">${COV.map(x=>opt(x[0],x[1],ui.cov)).join('')}</select></label>`:''}${d.flow?`<label class="f">الصفوف في البيان<select data-ui="flowBy">${opt('cls','حسب الفصول (١/١، ١/٢…)',ui.flowBy)}${opt('com','حسب اللجان',ui.flowBy)}</select></label>`:''}${d.slot?`<label class="f">الفترة<select data-ui="pslot2">${opt('all','كل الفترات',ui.pslot2)}${examSlots().map(s=>opt(s.id,slotLabel(s),ui.pslot2)).join('')}</select></label>`:''}
  ${d.lbl?`<label class="f">مقاس ورق الملصقات<select data-ui="lbl">${LBL.map(l=>opt(l.id,l.t,ui.lbl)).join('')}</select></label><label class="f">تخطّي ملصقات مستخدمة<input type="number" min="0" data-ui="lblOff" value="${ui.lblOff}" style="width:90px"></label>`:''}
  ${d.o?`<label class="f">ترتيب ${w.sts}<select data-bind="pr.sort">${opt('seat','برقم الجلوس',S.pr.sort)}${opt('class','بالفصل ثم أبجديًا',S.pr.sort)}${opt('name','أبجديًا',S.pr.sort)}</select></label><label class="f">حجم الخط<select data-bind="pr.fs">${opt('s','صغير (44 في الصفحة)',S.pr.fs)}${opt('m','متوسط (40 في الصفحة)',S.pr.fs)}${opt('l','كبير (34 في الصفحة)',S.pr.fs)}${opt('xl','كبير جدًا (29 في الصفحة)',S.pr.fs)}</select></label><label class="f" style="flex-direction:row;align-items:center;gap:8px;align-self:flex-end;min-height:44px"><input type="checkbox" data-bind="pr.hideId" ${S.pr.hideId?'checked':''} style="width:22px;height:22px">إخفاء رقم الهوية</label>`:''}
  </div>${d.lbl?`<div class="row" style="margin-top:10px"><span class="note" style="margin:0">يظهر في الملصق: رقم الجلوس و</span>${[['ln','الاسم'],['lg','الصف'],['lcom','اللجنة'],['lid','رقم الهوية']].map(([k,t])=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-bind="pr.${k}" ${S.pr[k]?'checked':''} style="width:20px;height:20px">${t}</label>`).join('')}</div>`:''}
@@ -1042,9 +1042,24 @@ V.follow=()=>{const all=FOLLOW.flatMap(([k,a])=>a.map(i=>k+'|'+i));const dn=all.
 
 
 // ================= المطبوعات =================
-const PCSS=`@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#888}
+function FRCSS(){const B='#0b5cad',Rd='#c00000',G='#00843d',K='#1a1a1a';
+ const star=(x,y,r,c)=>`<g transform='translate(${x} ${y})'><rect x='-${r}' y='-${r}' width='${2*r}' height='${2*r}' fill='${c}'/><rect x='-${r}' y='-${r}' width='${2*r}' height='${2*r}' fill='${c}' transform='rotate(45)'/><circle r='${r*.45}' fill='#fff'/></g>`;
+ const corner=(a,b,c)=>`<rect x='0' y='0' width='9' height='9' fill='${a}'/>${star(19,19,6,b)}<path d='M0 15V30M15 0H30' stroke='${c}' stroke-width='2.2'/><circle cx='30' cy='3' r='2' fill='${c}'/><circle cx='3' cy='30' r='2' fill='${c}'/>`;
+ const svg=(inner,t)=>"url(\"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><g transform='${t}'>${inner}</g></svg>`)+"\")";
+ const four=(a,b,c,s)=>{const i=corner(a,b,c);return `${svg(i,'')} top left/${s} no-repeat,${svg(i,'translate(40 0) scale(-1 1)')} top right/${s} no-repeat,${svg(i,'translate(0 40) scale(1 -1)')} bottom left/${s} no-repeat,${svg(i,'translate(40 40) scale(-1 -1)')} bottom right/${s} no-repeat`};
+ return `.fr-double .pg:not(.nob)::before{content:'';position:absolute;inset:6mm;border:3px double #000;pointer-events:none}
+.fr-edu .pg:not(.nob)::before{content:'';position:absolute;inset:6mm;border:2.4px solid ${B};box-shadow:inset 0 0 0 1.4mm #fff,inset 0 0 0 1.75mm ${Rd};pointer-events:none}
+.fr-edu .pg:not(.nob)::after{content:'';position:absolute;inset:3.5mm;pointer-events:none;background:${four(G,B,Rd,'16mm')}}
+.fr-geo .pg:not(.nob)::before{content:'';position:absolute;inset:6mm;border:1.6px dashed ${G};box-shadow:inset 0 0 0 1.2mm #fff,inset 0 0 0 1.6mm ${K};pointer-events:none}
+.fr-geo .pg:not(.nob)::after{content:'';position:absolute;inset:3.5mm;pointer-events:none;background:${four(Rd,G,B,'16mm')}}
+.fr-bands .pg:not(.nob)::before{content:'';position:absolute;inset:5mm;border:1px solid ${K};border-top:3.5mm solid ${B};border-bottom:3.5mm solid ${G};pointer-events:none}
+.fr-bands .pg:not(.nob)::after{content:'';position:absolute;top:9.2mm;inset-inline:5mm;height:1mm;background:${Rd};pointer-events:none}
+.fr-edu .tt:not(:empty)::after,.fr-geo .tt:not(:empty)::after,.fr-bands .tt:not(:empty)::after{content:'';display:block;width:42mm;height:1.5mm;margin:4px auto 0;border-radius:1mm;background:linear-gradient(90deg,${B} 33%,${Rd} 33% 66%,${G} 66%)}
+.fr-edu .ft,.fr-geo .ft{inset-inline:20mm}
+`}
+const PCSS=FRCSS()+`@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#888}
 .pg{width:210mm;height:297mm;padding:11mm 12mm;background:#fff;color:#000;font:12.5pt/1.45 "IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;position:relative;overflow:hidden;page-break-after:always;break-after:page}
-.pg:not(.nob)::before{content:'';position:absolute;inset:6mm;border:3px double #000;pointer-events:none}
+
 .pg ol{list-style-type:arabic-indic}
 .tight th,.tight td{padding:0 5px;font-size:var(--fs,9.5pt);line-height:1.2}.tight td{height:var(--rh,4.6mm)}
 .info{margin:0 0 6px;font-size:10pt}.info th{width:9%}.info td{width:16%;height:8mm}
@@ -1212,7 +1227,7 @@ DOCS.push(
 
 const DG={list:'الطلاب واللجان',door:'الطلاب واللجان',map:'الطلاب واللجان',labels:'الطلاب واللجان',cards:'الطلاب واللجان',summary:'الطلاب واللجان',alpha:'الطلاب واللجان',sched:'الجدول',schedAll:'الجدول',work:'اللجان العاملة',corr:'اللجان العاملة',qprep:'المعلمون',pday:'الملاحظون',pall:'الملاحظون'};DOCS.forEach(d=>d.g=d.g||DG[d.id]);
 const GO=['الطلاب واللجان','الجدول','المعلمون','اللجان العاملة','الملاحظون','يوم الاختبار','المحاضر','المؤشرات'];
-function buildDoc(id){const d=DOCS.find(x=>x.id===(id||ui.doc))||DOCS[0];try{return toAr(d.f()||'')||'<div class="pg">لا توجد بيانات</div>'}catch(e){console.error(e);return '<div class="pg">تعذّر إنشاء المستند</div>'}}
+function buildDoc(id){const d=DOCS.find(x=>x.id===(id||ui.doc))||DOCS[0];try{return `<div class="fr-${esc(S.pr.frame||'edu')}">`+(toAr(d.f()||'')||'<div class="pg">لا توجد بيانات</div>')+'</div>'}catch(e){console.error(e);return '<div class="pg">تعذّر إنشاء المستند</div>'}}
 // ================= PDF والطباعة والملفات =================
 const IN_ART=!!(window.claude&&window.claude.use);
 const FONTCSS=(document.getElementById('fontcss')||{}).textContent||'';
