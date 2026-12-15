@@ -181,6 +181,7 @@ nav.chips a.done b{background:#17804a}
 .ig button small{font-size:13px;opacity:.92}
 .ig button .cn{position:absolute;top:8px;inset-inline-start:8px;min-width:28px;height:28px;padding:0 6px;border-radius:9px;background:#f28c28;display:grid;place-items:center;font-weight:800;font-size:14px}
 .hp{display:flex;gap:4px;flex-wrap:nowrap}.hp select{width:auto!important;min-width:0;flex:1 1 auto;padding-inline:6px}.hp select[data-hp=m]{flex:2 1 auto}
+.fsb{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}.fsb>span{font-weight:700;margin-inline-end:4px}.fsb button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;line-height:1;gap:2px;color:var(--ink)}.fsb button small{font-size:11px;color:var(--mut)}.fsb button.on{background:#0b5cad;border-color:#0b5cad;color:#fff}.fsb button.on small{color:#dbe8f5}
 .bk{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .bk h3{flex:1;font-size:20px}
 </style>
@@ -1050,17 +1051,18 @@ V.prints=()=>{const w=W();const D=DOCS;
  if(!S.coms.length)return `<div class="card"><h3>المطبوعات</h3><div class="warn">وزّع اللجان أولًا من خطوة «الجلوس واللجان».</div><a class="btn p" href="#committees">الذهاب للتوزيع</a></div>`;
  const d=D.find(x=>x.id===ui.doc)||D[0];
  return `<div class="prl"><div class="card docs" style="padding:0;overflow:hidden">${GO.map((g,gi)=>`<div style="padding:8px 12px;font-size:13px;color:${PAL[gi%4]};background:var(--bg);font-weight:700;display:flex;align-items:center;gap:8px">${ico(GIC[g],PAL[gi%4])}${esc(g)}</div>`+D.filter(x=>x.g===g).map(x=>`<button data-a="doc" data-id="${x.id}" class="${x.id===d.id?'on':''}" style="border-inline-start:4px solid ${PAL[gi%4]}">${esc(x.t)}<small>${esc(x.s)}</small></button>`).join('')).join('')}</div>
- <div><div class="card"><div class="row">
+ <div><div class="card"><div class="fsb" role="group" aria-label="حجم خط التقارير"><span>حجم الخط</span>${[10,12,14,16].map((n,i)=>`<button type="button" data-a="bf" data-k="${n}" class="${(+S.pr.bf||12)===n?'on':''}" aria-label="خط ${n}"><b style="font-size:${13+i*4}px">أ</b><small>${n}</small></button>`).join('')}</div><div class="row">
  ${d.com?`<label class="f">اللجنة<select data-ui="com">${opt('all','كل اللجان',ui.com)}${S.coms.map((c,i)=>opt(i,comName(c),ui.com)).join('')}</select></label>`:''}
  ${d.grade?`<label class="f">الصف<select data-ui="grade">${opt('all','كل الصفوف',ui.grade)}${grades().map(g=>opt(g,g,ui.grade)).join('')}</select></label>`:''}
  <label class="f">خط النماذج<select data-bind="pr.font">${[["Tajawal","تجوال (رسمي حديث)"],["Cairo","القاهرة (عريض واضح)"],["Amiri","أميري (نسخ كلاسيكي)"]].map(([v,t])=>opt(v,t,S.pr.font||"Tajawal")).join("")}</select></label><label class="f">إطار الصفحة<select data-bind="pr.frame">${[["word","خطان أسودان: عريض ومتوسط"],["edu","تعليمي ملوّن بزخارف الأركان"],["geo","هندسي منقّط"],["bands","شريطان أزرق وأخضر"],["double","خط مزدوج أسود"],["none","بدون إطار"]].map(([v,t])=>opt(v,t,S.pr.frame||"word")).join("")}</select></label>${d.cov?`<label class="f">نوع السجل<select data-ui="cov">${COV.map(x=>opt(x[0],x[1],ui.cov)).join('')}</select></label>`:''}${d.flow?`<label class="f">الصفوف في البيان<select data-ui="flowBy">${opt('cls','حسب الفصول (١/١، ١/٢…)',ui.flowBy)}${opt('com','حسب اللجان',ui.flowBy)}</select></label>`:''}${d.slot?`<label class="f">الفترة<select data-ui="pslot2">${opt('all','كل الفترات',ui.pslot2)}${examSlots().map(s=>opt(s.id,slotLabel(s),ui.pslot2)).join('')}</select></label>`:''}
  ${d.lbl?`<label class="f">مقاس ورق الملصقات<select data-ui="lbl">${LBL.map(l=>opt(l.id,l.t,ui.lbl)).join('')}</select></label><label class="f">تخطّي ملصقات مستخدمة<input type="number" min="0" data-ui="lblOff" value="${ui.lblOff}" style="width:90px"></label>`:''}
- ${d.o?`<label class="f">ترتيب ${w.sts}<select data-bind="pr.sort">${opt('seat','برقم الجلوس',S.pr.sort)}${opt('class','بالفصل ثم أبجديًا',S.pr.sort)}${opt('name','أبجديًا',S.pr.sort)}</select></label><label class="f">حجم الخط<select data-bind="pr.fs">${opt('s','صغير (44 في الصفحة)',S.pr.fs)}${opt('m','متوسط (40 في الصفحة)',S.pr.fs)}${opt('l','كبير (34 في الصفحة)',S.pr.fs)}${opt('xl','كبير جدًا (29 في الصفحة)',S.pr.fs)}</select></label><label class="f" style="flex-direction:row;align-items:center;gap:8px;align-self:flex-end;min-height:44px"><input type="checkbox" data-bind="pr.hideId" ${S.pr.hideId?'checked':''} style="width:22px;height:22px">إخفاء رقم الهوية</label>`:''}
+ ${d.o?`<label class="f">ترتيب ${w.sts}<select data-bind="pr.sort">${opt('seat','برقم الجلوس',S.pr.sort)}${opt('class','بالفصل ثم أبجديًا',S.pr.sort)}${opt('name','أبجديًا',S.pr.sort)}</select></label><label class="f">أسطر الكشوف في الصفحة<select data-bind="pr.fs">${opt('s','صغير (44 في الصفحة)',S.pr.fs)}${opt('m','متوسط (40 في الصفحة)',S.pr.fs)}${opt('l','كبير (34 في الصفحة)',S.pr.fs)}${opt('xl','كبير جدًا (29 في الصفحة)',S.pr.fs)}</select></label><label class="f" style="flex-direction:row;align-items:center;gap:8px;align-self:flex-end;min-height:44px"><input type="checkbox" data-bind="pr.hideId" ${S.pr.hideId?'checked':''} style="width:22px;height:22px">إخفاء رقم الهوية</label>`:''}
  </div>${d.lbl?`<div class="row" style="margin-top:10px"><span class="note" style="margin:0">يظهر في الملصق: رقم الجلوس و</span>${[['ln','الاسم'],['lg','الصف'],['lcom','اللجنة'],['lid','رقم الهوية']].map(([k,t])=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-bind="pr.${k}" ${S.pr[k]?'checked':''} style="width:20px;height:20px">${t}</label>`).join('')}</div>`:''}
  ${d.lbl&&ui.lbl==='custom'?`<div class="grid" style="margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${[['c','أعمدة'],['r','صفوف'],['w','عرض الملصق (مم)'],['h','ارتفاع الملصق (مم)'],['mt','هامش أعلى الورقة (مم)'],['ms','هامش يمين الورقة (مم)'],['gx','مسافة بين الأعمدة (مم)'],['gy','مسافة بين الصفوف (مم)']].map(([k,t])=>`<label class="f">${t}<input type="number" min="0" step="0.5" data-bind="pr.lc.${k}" value="${esc(S.pr.lc[k])}"></label>`).join('')}</div><p class="note">ورقة A4 عرضها 210 مم وطولها 297 مم. ${(()=>{const L=S.pr.lc,W2=L.c*L.w+(L.c-1)*L.gx+ +L.ms,H2=L.r*L.h+(L.r-1)*L.gy+ +L.mt;return W2>210||H2>297?`<b style="color:var(--acc)">المقاسات تتجاوز الورقة (${W2} × ${H2} مم).</b>`:`المساحة المستخدمة ${W2} × ${H2} مم.`})()}</p>`:''}<div class="row" style="display:none">
  </div><div class="row" style="margin-top:12px"><button class="btn p" data-a="pdf">حفظ PDF</button><button class="btn" data-a="dl">طباعة</button><span class="note">${IN_ART?"«طباعة» يُنزّل ملفًا تفتحه فتظهر نافذة الطباعة.":"«طباعة» يفتح نافذة الطباعة مباشرة."}</span></div></div>
  <div id="pv"></div></div></div>`};
 after.prints=()=>{const host=$('#pv');if(!host)return;const sh=host.shadowRoot||host.attachShadow({mode:'open'});sh.innerHTML=`<style>${PCSS}:host{display:block}.pg{margin:0 auto 12px;box-shadow:0 2px 10px #0004}</style><div id="z">${buildDoc()}</div>`;
+ const did=ui.doc;(document.fonts?.ready||Promise.resolve()).then(()=>requestAnimationFrame(()=>{ui.pz={id:did,z:fitPg(sh)}}));
  const fit=()=>{const z=sh.getElementById('z');if(z)z.style.zoom=Math.min(1,(host.clientWidth-24)/(sh.querySelector('.pgL')?1123:794))};fit();new ResizeObserver(fit).observe(host)};
 
 // ================= يوم الاختبار =================
@@ -1212,7 +1214,7 @@ const PCSS=FRCSS()+`@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0
 .hd{display:grid;grid-template-columns:1fr 46mm 1fr;align-items:center;border-bottom:3.5px solid #000;box-shadow:0 2.5px 0 #fff,0 4px 0 #000;padding-bottom:6px;margin-bottom:12px;font-size:11pt;line-height:1.5;font-weight:800}.hd .r,.hd .l{font-weight:800;-webkit-text-stroke:.25px #000}
 .hd>div{text-align:center}.hd .r,.hd .l{min-width:0}.hd .c{text-align:center}.hd img{max-height:24mm;max-width:42mm}
 .tt{text-align:center;font-size:17pt;font-weight:800;margin:6px 0 2px;color:#0b5cad}.st{text-align:center;font-size:11pt;margin-bottom:8px}
-table{width:100%;border-collapse:collapse;font-size:11pt}th,td{border:1px solid #000;padding:3px 6px;text-align:center}th{background:#dce9f8;color:#0b3d78;font-weight:800}td.n{text-align:right}
+table{width:100%;border-collapse:collapse;font-size:11pt}th,td{border:1px solid #000;padding:3px 6px;text-align:center}.bf-10 .pg{font-size:10pt}.bf-10 table{font-size:9.5pt}.bf-12 .pg{font-size:12pt}.bf-12 table{font-size:11pt}.bf-14 .pg{font-size:14pt}.bf-14 table{font-size:13pt}.bf-16 .pg{font-size:16pt}.bf-16 table{font-size:15pt}.bf-14 .sig,.bf-16 .sig{font-size:13pt}th{background:#dce9f8;color:#0b3d78;font-weight:800}td.n{text-align:right}
 .sig{display:flex;justify-content:space-between;margin-top:14px;font-size:11pt;gap:10px}.sgp{display:block;height:8mm}.sig div{text-align:center;min-width:45mm}
 .door{display:flex;flex-direction:column;justify-content:center;align-items:center;height:240mm;text-align:center;gap:8mm}
 .door .big{font-size:64pt;font-weight:700;line-height:1.1}.door .pl{font-size:24pt}.door table{width:80%;font-size:16pt}.door td,.door th{padding:6px}
@@ -1347,7 +1349,7 @@ const DG={list:'الطلاب واللجان',door:'الطلاب واللجان',
 const GO=['الطلاب واللجان','الجدول','المعلمون','اللجان العاملة','الملاحظون','يوم الاختبار','المحاضر','المؤشرات'];
 const sgap=s=>s.replace(/((?:يعتمد )?(?:مدير|مديرة) المدرسة)<br>([^<]*)<br>التوقيع:\s*[\.…]*/g,'<b>$1</b><span class="sgp"></span>$2').replace(/((?:يعتمد )?(?:مدير|مديرة) المدرسة)<br>/g,'<b>$1</b><span class="sgp"></span>');
 const unDot=s=>s.replace(/((?:الاسم|التوقيع|الصفة|الوظيفة|اسم [^:<>]{1,25})\s*:\s*)\.{3,}[\.,]*\.*/g,'$1').replace(/(>|<br>)\s*\.{4,}\s*(<)/g,'$1&nbsp;$2');
-function buildDoc(id){const d=DOCS.find(x=>x.id===(id||ui.doc))||DOCS[0];try{return `<div class="fr-${esc(S.pr.frame||'word')}" style="--df:'${esc(S.pr.font||'Tajawal')}'">`+(colorG(sgap(unDot(toAr(d.f()||''))))||'<div class="pg">لا توجد بيانات</div>')+'</div>'}catch(e){console.error(e);return '<div class="pg">تعذّر إنشاء المستند</div>'}}
+function buildDoc(id){const d=DOCS.find(x=>x.id===(id||ui.doc))||DOCS[0];try{return `<div class="fr-${esc(S.pr.frame||'word')} bf-${+S.pr.bf||12}" style="--df:'${esc(S.pr.font||'Tajawal')}'">`+(colorG(sgap(unDot(toAr(d.f()||''))))||'<div class="pg">لا توجد بيانات</div>')+'</div>'}catch(e){console.error(e);return '<div class="pg">تعذّر إنشاء المستند</div>'}}
 // ================= PDF والطباعة والملفات =================
 const IN_ART=!!(window.claude&&window.claude.use);
 const FONTCSS=(document.getElementById('fontcss')||{}).textContent||'';
@@ -1361,7 +1363,7 @@ async function savePdf(id){id=typeof id==='string'?id:ui.doc;const d=DOCS.find(x
  let fr;try{await loadScript('html2canvas','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadScript('jspdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.style.cssText='position:fixed;left:-20000px;top:0;width:1200px;height:1200px;border:0;visibility:hidden';document.body.appendChild(fr);
   const doc=fr.contentDocument;doc.open();doc.write(docHTML(id,'<style>body{background:#fff}.pg{margin:0;box-shadow:none}</style>'));doc.close();
-  await new Promise(r=>setTimeout(r,150));try{await Promise.race([doc.fonts.ready,new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  await new Promise(r=>setTimeout(r,150));try{await Promise.race([doc.fonts.ready,new Promise(r=>setTimeout(r,4000))])}catch(e){}fitPg(doc);
   const pages=[...doc.querySelectorAll('.pg')];if(!pages.length)throw new Error('empty');const {jsPDF}=window.jspdf;let pdf=null;
   for(let i=0;i<pages.length;i++){const pgEl=pages[i],L=pgEl.classList.contains('pgL'),o=L?'l':'p';if(pages.length>3)toast(`جارٍ إنشاء PDF… صفحة ${i+1} من ${pages.length}`);
    const c=await html2canvas(pgEl,{scale:pages.length>40?1.3:1.8,backgroundColor:'#ffffff',useCORS:true,logging:false});const img=c.toDataURL('image/jpeg',0.9);
@@ -1369,14 +1371,16 @@ async function savePdf(id){id=typeof id==='string'?id:ui.doc;const d=DOCS.find(x
   await saveFile(fname(d.t,'pdf'),pdf.output('blob'));toast('تم حفظ ملف PDF')}
  catch(e){if(e?.code==='declined'){}else{console.error(e);toast('تعذّر إنشاء PDF')}}finally{fr?.remove();pdfBusy=false}}
 async function printDoc(id){id=typeof id==='string'?id:ui.doc;const d=DOCS.find(x=>x.id===id)||DOCS[0];
- if(IN_ART){const html=docHTML(id,`<style>.bar{position:sticky;top:0;background:#111;color:#fff;padding:10px;text-align:center;font-family:Tahoma}.bar button{font-size:16px;padding:6px 18px;margin-inline-start:10px}</style>`).replace('<body>',`<body><div class="bar">${esc(d.t)} — <button onclick="print()">طباعة / حفظ PDF</button></div>`).replace('</body>','<script>document.fonts.ready.then(()=>setTimeout(()=>print(),400))<\/script></body>');
+ if(IN_ART){const html=docHTML(id,`<style>.bar{position:sticky;top:0;background:#111;color:#fff;padding:10px;text-align:center;font-family:Tahoma}.bar button{font-size:16px;padding:6px 18px;margin-inline-start:10px}</style>`).replace('<body>',`<body><div class="bar">${esc(d.t)} — <button onclick="print()">طباعة / حفظ PDF</button></div>`).replace('</body>','<script>'+fitPg.toString()+';document.fonts.ready.then(()=>{fitPg(document);setTimeout(()=>print(),400)})<\/script></body>');
   try{await saveFile(fname(d.t,'html'),html);toast('تم التنزيل، افتح الملف للطباعة')}catch(e){if(e?.code!=='declined')toast('التنزيل غير متاح هنا')}return}
  let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
  let st=document.getElementById('printCss');if(!st){st=document.createElement('style');st.id='printCss';document.head.appendChild(st)}
  st.textContent=`#printArea{display:none}@page{size:A4;margin:0}@page land{size:A4 landscape}@media print{body{background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block!important}${PCSS.replace(/@page[^{]*\{[^}]*\}/g,'').replace(/body\{[^}]*\}/,'')}}`;
- pa.innerHTML=buildDoc(id);try{await document.fonts.ready}catch(e){}setTimeout(()=>window.print(),200)}
+ pa.innerHTML=buildDoc(id);if(ui.pz?.id===id)applyZ(pa,ui.pz.z);try{await document.fonts.ready}catch(e){}setTimeout(()=>window.print(),200)}
 
 const download=printDoc;
+function fitPg(root){const out=[];root.querySelectorAll('.pg').forEach(p=>{let z=1,i=0;while(p.scrollHeight>p.clientHeight+1&&i<14){z*=.95;for(const c of p.children)c.style.zoom=z;i++}out.push(z)});return out}
+function applyZ(root,zs){const ps=root.querySelectorAll('.pg');(zs||[]).forEach((z,i)=>{if(z<1&&ps[i])for(const c of ps[i].children)c.style.zoom=z})}
 
 
 // ================= بيانات تجريبية =================
@@ -1410,6 +1414,7 @@ document.addEventListener('change',e=>{const el=e.target;
 async function switchSeason(id){idx.cur=id;LS.set('lj_idx',idx);S=fix(LS.get('lj_s_'+id)||blank(idx.seasons.find(s=>s.id===id)?.title));const cs=await pullSeason(id);if(cs&&cs.t>(S.t||0)){S=fix(cs);LS.set('lj_s_'+id,S)}ui.mapCom=null;render();toast('تم الانتقال إلى: '+S.title)}
 const A={
  async editStu(el){const s=S.students.find(x=>x.id===el.dataset.id);if(!s)return;const t=await ask('تعديل اسم '+W().st,true,s.name);if(!t||!t.trim())return;s.name=t.trim().replace(/\s+/g,' ');save();render();toast('تم تعديل الاسم')},
+ bf(el){S.pr.bf=+el.dataset.k;S.pr.fs={10:'s',12:'m',14:'l',16:'xl'}[S.pr.bf]||'m';save();render()},
  fillPlaces(){const P=clsPlaces();S.coms.forEach((c,i)=>{if(P[i])c.place=P[i]});save();render();toast('تم: مقر كل لجنة فصل بالترتيب')},
  wc(el){ui.wc=el.dataset.k===''?null:+el.dataset.k;render();scrollTo(0,0)},
  rv(el){const k=el.dataset.k||null;ui.rv=k;if(k&&INC[k])ui.inc.type=k;render();scrollTo(0,0)},
