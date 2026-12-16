@@ -759,9 +759,9 @@ function renderSteps(){const done={day:Object.keys(S.att).length>0,reports:S.inc
  $('#steps').innerHTML=STEPS.map(([k,t],i)=>`<a href="#${k}" class="${k===view?'on':''} ${done[k]?'done':''}"><b>${done[k]&&k!==view?'✓':i+1}</b>${t}</a>`).join('');
  $('#fab').innerHTML=view==='home'?`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${IP.home}"/></svg>`;
  $('#fab').setAttribute('href',view==='home'?'#school':'#home');$('#fab').setAttribute('aria-label',view==='home'?'تعديل بيانات المدرسة':'الرئيسية');
- requestAnimationFrame(()=>$('#steps a.on')?.scrollIntoView({block:'nearest',inline:'center'}))}
+ requestAnimationFrame(()=>{const a=$('#steps a.on');if(!a)return;const x=scrollX,y=scrollY;a.scrollIntoView({block:'nearest',inline:'center'});if(scrollY!==y||scrollX!==x)scrollTo(x,y)})}
 function renderSeasons(){$('#seasonSel').innerHTML=idx.seasons.map(s=>`<option value="${esc(s.id)}" ${s.id===idx.cur?'selected':''}>${esc(s.title)}</option>`).join('')}
-function render(){renderSteps();renderSeasons();const f=V[view]||V.home;const i=STEPS.findIndex(x=>x[0]===view);$('#app').innerHTML=(view==='prints'&&ui.pf?`<div class="vb" style="--c:${stepC(ui.pf)}"><h2>تقارير ${esc(secName(ui.pf))}</h2><a href="#${ui.pf}">رجوع إلى ${esc(secName(ui.pf))}</a></div>`:'')+(i>=0?`<div class="vb" style="--c:${stepC(view)}"><b class="no">${i+1}</b><h2>${STEPS[i][1]}</h2><a href="#home">الرئيسية</a></div>`:'')+f()+(SECD[view]&&!(view==='working'&&ui.wc!=null)&&!(view==='reports'&&ui.rv)?repCard(view):'');after[view]?.()}
+function render(){const _y=scrollY;renderSteps();renderSeasons();const f=V[view]||V.home;const i=STEPS.findIndex(x=>x[0]===view);$('#app').innerHTML=(view==='prints'&&ui.pf?`<div class="vb" style="--c:${stepC(ui.pf)}"><h2>تقارير ${esc(secName(ui.pf))}</h2><a href="#${ui.pf}">رجوع إلى ${esc(secName(ui.pf))}</a></div>`:'')+(i>=0?`<div class="vb" style="--c:${stepC(view)}"><b class="no">${i+1}</b><h2>${STEPS[i][1]}</h2><a href="#home">الرئيسية</a></div>`:'')+f()+(SECD[view]&&!(view==='working'&&ui.wc!=null)&&!(view==='reports'&&ui.rv)?repCard(view):'');after[view]?.();if(scrollY!==_y)scrollTo(0,_y)}
 window.addEventListener('hashchange',()=>{view=(location.hash||'#home').slice(1);if(!V[view])view='home';render();scrollTo(0,0)});
 const opt=(v,t,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(t)}</option>`;
 const rad=(name,v,t,cur)=>`<label><input type="radio" name="${name}" value="${esc(v)}" data-bind="${name}" ${String(v)===String(cur)?'checked':''}>${t}</label>`;
@@ -822,7 +822,7 @@ V.students=()=>{const w=W(),gs=grades();const by={};for(const s of S.students){c
  ${nextBtn('students')}`};
 after.students=()=>{const d=$('#drop'),fi=$('#xlsIn');fi.addEventListener('change',e=>readFiles([...e.target.files]));
  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over')});d.addEventListener('dragleave',()=>d.classList.remove('over'));d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');readFiles([...e.dataTransfer.files])});
- $('#q')?.addEventListener('input',e=>{ui.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)});
+ $('#q')?.addEventListener('input',e=>{ui.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus({preventScroll:true});n.setSelectionRange(p,p)});
  document.querySelectorAll('[data-pb]').forEach(el=>el.addEventListener('change',()=>{ui.pending[+el.dataset.pb][el.dataset.f]=el.value.trim()}))};
 
 // ---------- قراءة Excel ----------
@@ -1455,8 +1455,8 @@ Object.assign(A,{
  addTeachers(){const L=$('#tBulk').value.split('\n').map(x=>x.trim()).filter(Boolean);for(const l of L){const[n,...s]=l.split(/[،,\t]/);S.teachers.push({id:uid(),name:n.trim(),job:S.school.gender==='g'?'معلمة':'معلم',subs:s.map(x=>x.trim()).filter(Boolean).map(x=>({s:x,g:[]})),phone:'',exempt:false})}save();render()},
  delT(el){const t=S.teachers[+el.dataset.i];S.teachers.splice(+el.dataset.i,1);for(const c of S.work||[])c.members=c.members.filter(m=>m.who!==t.id);save();render()},
  pasteStu(){const L=$('#pNames').value.split('\n').map(x=>x.replace(/\t.*$/,'').trim()).filter(x=>/^[\u0600-\u06FF]/.test(x));if(!L.length){toast('لم نجد أسماء');return}const g=$('#pGrade').value,c=$('#pCls').value.trim()||'1';for(const n of L)S.students.push({id:uid(),name:n,nid:'',noor:'',phone:'',grade:g,cls:c});S.stale=true;save();render();toast('أُضيف '+L.length)},
- subEdit(el){ui.subEdit=+el.dataset.i;render();$('#subS')?.focus()},
- subAdd(el){const i=+el.dataset.i,s=$('#subS').value.trim();if(!s){toast('اكتب المادة');return}const g=[...document.querySelectorAll('.subG:checked')].map(x=>x.value);S.teachers[i].subs=S.teachers[i].subs||[];S.teachers[i].subs.push({s,g});if(el.dataset.more!=='1')ui.subEdit=-1;save();render();if(el.dataset.more==='1')$('#subS')?.focus()},
+ subEdit(el){ui.subEdit=+el.dataset.i;render();$('#subS')?.focus({preventScroll:true})},
+ subAdd(el){const i=+el.dataset.i,s=$('#subS').value.trim();if(!s){toast('اكتب المادة');return}const g=[...document.querySelectorAll('.subG:checked')].map(x=>x.value);S.teachers[i].subs=S.teachers[i].subs||[];S.teachers[i].subs.push({s,g});if(el.dataset.more!=='1')ui.subEdit=-1;save();render();if(el.dataset.more==='1')$('#subS')?.focus({preventScroll:true})},
  delSub(el){S.teachers[+el.dataset.i].subs.splice(+el.dataset.j,1);save();render()},
  async workReset(){if(S.work&&!await ask('ستُستبدل اللجان العاملة بالتشكيل الافتراضي. متابعة؟'))return;S.work=defaultWork();save();render()},
  addWm(el){S.work[+el.dataset.c].members.push({who:'',role:'عضوًا',task:''});save();render()},
