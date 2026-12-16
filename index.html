@@ -662,7 +662,8 @@ const hp=(key,val)=>{const d=val?toDate(val):new Date();const q=hParts(d);const 
 const EXAM_SUBJ=['لغتي','الرياضيات','العلوم','اللغة الإنجليزية'];
 const SUBJ=['لغتي','الرياضيات','العلوم','اللغة الإنجليزية','القرآن الكريم','التجويد','الدراسات الإسلامية','التوحيد','الفقه','الحديث','التفسير','لغتي','لغتي الخالدة','اللغة العربية','الكفايات اللغوية','الرياضيات','العلوم','الفيزياء','الكيمياء','الأحياء','علم البيئة','علوم الأرض والفضاء','اللغة الإنجليزية','الدراسات الاجتماعية','التاريخ','الجغرافيا','المهارات الرقمية','التقنية الرقمية','التفكير الناقد','التربية الفنية','التربية البدنية والدفاع عن النفس','المهارات الحياتية والأسرية','التربية الصحية والبدنية','الإدارة المالية','التربية المهنية'];
 const LBL=[{id:'2x4',c:2,r:4,t:'8 ملصقات (2×4)'},{id:'2x6',c:2,r:6,t:'12 ملصقًا (2×6)'},{id:'2x7',c:2,r:7,t:'14 ملصقًا (2×7)'},{id:'2x8',c:2,r:8,t:'16 ملصقًا (2×8)'},{id:'3x7',c:3,r:7,t:'21 ملصقًا (3×7)'},{id:'3x8',c:3,r:8,t:'24 ملصقًا (3×8)'},{id:'custom',c:3,r:8,t:'مقاس مخصّص بالمليمتر'}];
-const STEPS=[['school','بيانات المدرسة'],['teachers','المعلمون'],['students','الطلاب'],['classes','الفصول'],['working','تشكيل اللجان المدرسية'],['committees','اللجان وأرقام الجلوس'],['schedule','جدول الاختبارات'],['proctors','توزيع الملاحظين'],['day','يوم الاختبار'],['reports','المحاضر'],['stats','المؤشرات'],['follow','بطاقة المتابعة']];
+const STEPS=[['school','بيانات المدرسة'],['teachers','المعلمون'],['students','الطلاب'],['classes','الفصول'],['committees','لجان الاختبارات'],['schedule','جدول الاختبارات'],['reports','المحاضر'],['stats','المؤشرات'],['follow','بطاقة المتابعة']];
+const SUBV={working:['school','تشكيل اللجان المدرسية'],proctors:['committees','توزيع الملاحظين'],day:['committees','يوم الاختبار']};
 const DEF_INS='الحضور إلى المدرسة قبل بدء الاختبار بربع ساعة على الأقل.\nإحضار الأدوات اللازمة للاختبار، ويُمنع تبادلها داخل اللجنة.\nيُمنع إدخال الجوال أو أي جهاز إلكتروني إلى قاعة الاختبار.\nلا يُسمح بالخروج من اللجنة قبل مضي نصف زمن الاختبار.\nالتأكد من كتابة الاسم ورقم الجلوس على ورقة الإجابة.';
 
 // ================= أدوات =================
@@ -761,12 +762,12 @@ function renderSteps(){const done={day:Object.keys(S.att).length>0,reports:S.inc
  $('#fab').setAttribute('href',view==='home'?'#school':'#home');$('#fab').setAttribute('aria-label',view==='home'?'تعديل بيانات المدرسة':'الرئيسية');
  requestAnimationFrame(()=>{const a=$('#steps a.on');if(!a)return;const x=scrollX,y=scrollY;a.scrollIntoView({block:'nearest',inline:'center'});if(scrollY!==y||scrollX!==x)scrollTo(x,y)})}
 function renderSeasons(){$('#seasonSel').innerHTML=idx.seasons.map(s=>`<option value="${esc(s.id)}" ${s.id===idx.cur?'selected':''}>${esc(s.title)}</option>`).join('')}
-function render(){const _y=scrollY;renderSteps();renderSeasons();const f=V[view]||V.home;const i=STEPS.findIndex(x=>x[0]===view);$('#app').innerHTML=(view==='prints'&&ui.pf?`<div class="vb" style="--c:${stepC(ui.pf)}"><h2>تقارير ${esc(secName(ui.pf))}</h2><a href="#${ui.pf}">رجوع إلى ${esc(secName(ui.pf))}</a></div>`:'')+(i>=0?`<div class="vb" style="--c:${stepC(view)}"><b class="no">${i+1}</b><h2>${STEPS[i][1]}</h2><a href="#home">الرئيسية</a></div>`:'')+f()+(SECD[view]&&!(view==='working'&&ui.wc!=null)&&!(view==='reports'&&ui.rv)?repCard(view):'');after[view]?.();if(scrollY!==_y)scrollTo(0,_y)}
+function render(){const _y=scrollY;renderSteps();renderSeasons();const f=V[view]||V.home;const i=STEPS.findIndex(x=>x[0]===view);$('#app').innerHTML=(view==='prints'&&ui.pf?`<div class="vb" style="--c:${stepC(ui.pf)}"><h2>تقارير ${esc(secName(ui.pf))}</h2><a href="#${ui.pf}">رجوع إلى ${esc(secName(ui.pf))}</a></div>`:'')+(i>=0?`<div class="vb" style="--c:${stepC(view)}"><b class="no">${i+1}</b><h2>${STEPS[i][1]}</h2><a href="#home">الرئيسية</a></div>`:SUBV[view]?`<div class="vb" style="--c:${stepC(SUBV[view][0])}"><h2>${SUBV[view][1]}</h2><a href="#${SUBV[view][0]}">رجوع إلى ${esc(secName(SUBV[view][0]))}</a></div>`:'')+f()+(SECD[view]&&!(view==='working'&&ui.wc!=null)&&!(view==='reports'&&ui.rv)?repCard(view):'');after[view]?.();if(scrollY!==_y)scrollTo(0,_y)}
 window.addEventListener('hashchange',()=>{view=(location.hash||'#home').slice(1);if(!V[view])view='home';render();scrollTo(0,0)});
 const opt=(v,t,cur)=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(t)}</option>`;
 const rad=(name,v,t,cur)=>`<label><input type="radio" name="${name}" value="${esc(v)}" data-bind="${name}" ${String(v)===String(cur)?'checked':''}>${t}</label>`;
 const inp=(path,label,val,type='text',ph='')=>`<label class="f">${label}<input type="${type}" data-bind="${path}" value="${esc(val)}" placeholder="${esc(ph)}"></label>`;
-const nextBtn=k=>{const i=STEPS.findIndex(s=>s[0]===k);const n=STEPS[i+1];return n?`<div class="row" style="justify-content:flex-end"><a class="btn d" href="#${n[0]}">التالي: ${n[1]} ←</a></div>`:''};
+const nextBtn=k=>{const i=STEPS.findIndex(s=>s[0]===k);const n=i<0?null:STEPS[i+1];return n?`<div class="row" style="justify-content:flex-end"><a class="btn d" href="#${n[0]}">التالي: ${n[1]} ←</a></div>`:''};
 
 const V={};const after={};
 V.home=()=>{const s=S.school,w=W(),d=renderSteps.done||{};const gs=grades();const cls=new Set(S.students.map(x=>x.grade+'|'+x.cls)).size;const es=examSlots();
@@ -794,6 +795,7 @@ V.school=()=>{const s=S.school,w=W();const empty=!S.students.length;
  </div></div>
  <div class="card"><h3>الأعوام الدراسية</h3><p class="note">لكل عام دراسي ملف مستقل. عند إنشاء عام دراسي جديد تُنسخ بيانات المدرسة والمعلمين إليه، ويبدأ بلا طلاب ولا لجان.</p>${IN_ART?'':'<div class="warn">بياناتك محفوظة في هذا المتصفح على هذا الجهاز فقط. خذ «نسخة احتياطية» بعد كل عمل مهم، وبها تنقل بياناتك إلى جهاز آخر.</div>'}
  <div class="row"><button class="btn s" data-a="renameSeason">إعادة تسمية العام الحالي</button><button class="btn s" data-a="exportJson">نسخة احتياطية (ملف)</button><label class="btn s">استعادة من نسخة احتياطية<input type="file" accept=".json" id="jsonIn" class="hide"></label>${idx.seasons.length>1?'<button class="btn s" data-a="delSeason">حذف العام الحالي</button>':''}</div></div>
+ <div class="card"><h3>تشكيل اللجان المدرسية</h3><div class="ig">${icoT('working','#0b5cad','تشكيل اللجان المدرسية',(S.work?.length||0)+' لجان عاملة، والمصححون والمراجعون',null,'go','working')}</div></div>
  ${nextBtn('school')}`};
 after.school=()=>{$('#logoIn')?.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.school.logo=c.toDataURL('image/png');save();render()};img.src=URL.createObjectURL(f)});
  bindJson()};
@@ -1025,7 +1027,7 @@ V.proctors=()=>{const es=examSlots();if(!S.coms.length||!es.length)return `<div 
  <div class="card"><h3>عدد مرات الملاحظة</h3><div class="scroll"><table class="stack"><thead><tr><th>م</th><th>الاسم</th><th>ملاحظة</th><th>احتياط</th><th>معفى من الملاحظة</th></tr></thead><tbody>${T.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${C[t.id].o}</td><td>${C[t.id].r}</td><td><input type="checkbox" data-bind="teachers.${i}.exempt" ${t.exempt?'checked':''} style="width:24px;height:24px"></td></tr>`).join('')}</tbody></table></div></div>${nextBtn('proctors')}`};
 
 V.committees=()=>{const st=S.set,ga=grades(),gs=dGrades(),w=W(),M=stuById();
- return `<div class="card"><h3>إعدادات أرقام الجلوس</h3>
+ return `<div class="card"><h3>أقسام لجان الاختبارات</h3><div class="ig">${icoT('proctors','#c00000','توزيع الملاحظين',Object.keys(S.proc).length?'موزّعون على '+Object.keys(S.proc).length+' فترات':'توزيع عادل على الفترات',null,'go','proctors')}</div><p class="note" style="margin-top:8px">تقارير اللجان ويوم الاختبار في أسفل الصفحة.</p></div><div class="card"><h3>إعدادات أرقام الجلوس</h3>
  <div class="seg">${rad('set.seat','range','نطاق لكل صف',st.seat)}${rad('set.seat','seq','تسلسل للمدرسة كلها',st.seat)}${rad('set.seat','noor','الإبقاء على أرقام نور',st.seat)}</div>
  ${st.seat==='range'?`<div class="grid" style="margin-top:12px">${gs.map((g,i)=>`<label class="f">بداية ${esc(g)}<input type="number" data-start="${esc(g)}" value="${rangeStart(g,i)}"></label>`).join('')}</div>`:''}
  ${st.seat==='seq'?`<div class="grid" style="margin-top:12px">${inp('set.seqStart','يبدأ التسلسل من',st.seqStart,'number')}</div>`:''}
@@ -1350,9 +1352,9 @@ DOCS.push(
 );
 
 const DG={list:'الطلاب واللجان',door:'الطلاب واللجان',map:'الطلاب واللجان',labels:'الطلاب واللجان',summary:'الطلاب واللجان',alpha:'الطلاب واللجان',sched:'الجدول',schedAll:'الجدول',work:'اللجان العاملة',corr:'اللجان العاملة',qprep:'المعلمون',pday:'الملاحظون',pall:'الملاحظون'};DOCS.forEach(d=>d.g=d.g||DG[d.id]);
-const SECD={committees:['list','summary','matrix','door','map','labels','comCard','recvCom'],classes:['byClass','alpha'],schedule:['sched','schedAll'],working:['work','corr','meet','ctrlDuty','markFollow','corrCard'],teachers:['finish','qprep'],proctors:['pday','pall'],day:['call','callAll','recv','ansFlow','env','open','absSheet','lateSheet','cover'],reports:['absRep','lateRep','incAll','blank','cheatF','errF'],stats:['statsRep'],follow:['follow']};
+const SECD={committees:['list','summary','matrix','door','map','labels','comCard','recvCom','call','callAll','recv','ansFlow','env','open','absSheet','lateSheet','cover'],classes:['byClass','alpha'],schedule:['sched','schedAll'],working:['work','corr','meet','ctrlDuty','markFollow','corrCard'],teachers:['finish','qprep'],proctors:['pday','pall'],reports:['absRep','lateRep','incAll','blank','cheatF','errF'],stats:['statsRep'],follow:['follow']};
 const secDocs=k=>(SECD[k]||[]).map(id=>DOCS.find(d=>d.id===id)).filter(Boolean);
-const secName=k=>(STEPS.find(s=>s[0]===k)||[])[1]||'';
+const secName=k=>(STEPS.find(s=>s[0]===k)||[])[1]||(typeof SUBV!=='undefined'&&SUBV[k]?.[1])||'';
 const DICO={list:'list',summary:'committees',matrix:'stats',door:'committees',map:'classes',labels:'blank',comCard:'committees',recvCom:'corr',byClass:'classes',alpha:'list',sched:'schedule',schedAll:'schedule',work:'working',corr:'corr',meet:'teachers',ctrlDuty:'schedule',markFollow:'follow',corrCard:'corr',finish:'corr',qprep:'blank',pday:'proctors',pall:'schedule',call:'list',callAll:'list',recv:'corr',ansFlow:'swap',env:'blank',open:'blank',absSheet:'abs',lateSheet:'late',cover:'blank',absRep:'abs',lateRep:'late',incAll:'list',blank:'blank',cheatF:'cheat',errF:'qerr',statsRep:'stats',follow:'follow'};
 const repCard=k=>{const L=secDocs(k);return L.length?`<div class="card rpc"><h3>تقارير ${esc(secName(k))} <span class="note">(${L.length})</span></h3><p class="note">اضغط التقرير لمعاينته وطباعته أو حفظه PDF.</p><div class="ig sm">${L.map((d,i)=>icoT(DICO[d.id]||'blank',PAL[i%4],esc(d.t),'',null,'openDoc',d.id)).join('')}</div></div>`:''};
 const GO=['الطلاب واللجان','الجدول','المعلمون','اللجان العاملة','الملاحظون','يوم الاختبار','المحاضر','المؤشرات'];
@@ -1470,6 +1472,7 @@ const A={
  doc(el){ui.doc=el.dataset.id;render()},
  dl(){printDoc()},
  pdf(){savePdf()},
+ go(el){location.hash='#'+el.dataset.k},
  word(){saveWord()}
 };
 Object.assign(A,{
