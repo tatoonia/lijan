@@ -662,8 +662,8 @@ const hp=(key,val)=>{const d=val?toDate(val):new Date();const q=hParts(d);const 
 const EXAM_SUBJ=['لغتي','الرياضيات','العلوم','اللغة الإنجليزية'];
 const SUBJ=['لغتي','الرياضيات','العلوم','اللغة الإنجليزية','القرآن الكريم','التجويد','الدراسات الإسلامية','التوحيد','الفقه','الحديث','التفسير','لغتي','لغتي الخالدة','اللغة العربية','الكفايات اللغوية','الرياضيات','العلوم','الفيزياء','الكيمياء','الأحياء','علم البيئة','علوم الأرض والفضاء','اللغة الإنجليزية','الدراسات الاجتماعية','التاريخ','الجغرافيا','المهارات الرقمية','التقنية الرقمية','التفكير الناقد','التربية الفنية','التربية البدنية والدفاع عن النفس','المهارات الحياتية والأسرية','التربية الصحية والبدنية','الإدارة المالية','التربية المهنية'];
 const LBL=[{id:'2x4',c:2,r:4,t:'8 ملصقات (2×4)'},{id:'2x6',c:2,r:6,t:'12 ملصقًا (2×6)'},{id:'2x7',c:2,r:7,t:'14 ملصقًا (2×7)'},{id:'2x8',c:2,r:8,t:'16 ملصقًا (2×8)'},{id:'3x7',c:3,r:7,t:'21 ملصقًا (3×7)'},{id:'3x8',c:3,r:8,t:'24 ملصقًا (3×8)'},{id:'custom',c:3,r:8,t:'مقاس مخصّص بالمليمتر'}];
-const STEPS=[['school','بيانات المدرسة'],['teachers','المعلمون'],['students','الطلاب'],['classes','الفصول'],['committees','لجان الاختبارات'],['schedule','جدول الاختبارات'],['reports','المحاضر'],['stats','المؤشرات'],['follow','بطاقة المتابعة']];
-const SUBV={working:['school','تشكيل اللجان المدرسية'],proctors:['committees','توزيع الملاحظين'],day:['committees','يوم الاختبار']};
+const STEPS=[['school','بيانات المدرسة'],['teachers','المعلمون'],['students','الطلاب'],['classes','الفصول'],['working','تشكيل اللجان المدرسية'],['committees','لجان الاختبارات'],['schedule','جدول الاختبارات'],['proctors','توزيع الملاحظين'],['reports','المحاضر'],['stats','المؤشرات'],['follow','بطاقة المتابعة']];
+const SUBV={day:['committees','يوم الاختبار']};
 const DEF_INS='الحضور إلى المدرسة قبل بدء الاختبار بربع ساعة على الأقل.\nإحضار الأدوات اللازمة للاختبار، ويُمنع تبادلها داخل اللجنة.\nيُمنع إدخال الجوال أو أي جهاز إلكتروني إلى قاعة الاختبار.\nلا يُسمح بالخروج من اللجنة قبل مضي نصف زمن الاختبار.\nالتأكد من كتابة الاسم ورقم الجلوس على ورقة الإجابة.';
 
 // ================= أدوات =================
@@ -795,7 +795,6 @@ V.school=()=>{const s=S.school,w=W();const empty=!S.students.length;
  </div></div>
  <div class="card"><h3>الأعوام الدراسية</h3><p class="note">لكل عام دراسي ملف مستقل. عند إنشاء عام دراسي جديد تُنسخ بيانات المدرسة والمعلمين إليه، ويبدأ بلا طلاب ولا لجان.</p>${IN_ART?'':'<div class="warn">بياناتك محفوظة في هذا المتصفح على هذا الجهاز فقط. خذ «نسخة احتياطية» بعد كل عمل مهم، وبها تنقل بياناتك إلى جهاز آخر.</div>'}
  <div class="row"><button class="btn s" data-a="renameSeason">إعادة تسمية العام الحالي</button><button class="btn s" data-a="exportJson">نسخة احتياطية (ملف)</button><label class="btn s">استعادة من نسخة احتياطية<input type="file" accept=".json" id="jsonIn" class="hide"></label>${idx.seasons.length>1?'<button class="btn s" data-a="delSeason">حذف العام الحالي</button>':''}</div></div>
- <div class="card"><h3>تشكيل اللجان المدرسية</h3><div class="ig">${icoT('working','#0b5cad','تشكيل اللجان المدرسية',(S.work?.length||0)+' لجان عاملة، والمصححون والمراجعون',null,'go','working')}</div></div>
  ${nextBtn('school')}`};
 after.school=()=>{$('#logoIn')?.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.school.logo=c.toDataURL('image/png');save();render()};img.src=URL.createObjectURL(f)});
  bindJson()};
@@ -1027,7 +1026,7 @@ V.proctors=()=>{const es=examSlots();if(!S.coms.length||!es.length)return `<div 
  <div class="card"><h3>عدد مرات الملاحظة</h3><div class="scroll"><table class="stack"><thead><tr><th>م</th><th>الاسم</th><th>ملاحظة</th><th>احتياط</th><th>معفى من الملاحظة</th></tr></thead><tbody>${T.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${C[t.id].o}</td><td>${C[t.id].r}</td><td><input type="checkbox" data-bind="teachers.${i}.exempt" ${t.exempt?'checked':''} style="width:24px;height:24px"></td></tr>`).join('')}</tbody></table></div></div>${nextBtn('proctors')}`};
 
 V.committees=()=>{const st=S.set,ga=grades(),gs=dGrades(),w=W(),M=stuById();
- return `<div class="card"><h3>أقسام لجان الاختبارات</h3><div class="ig">${icoT('proctors','#c00000','توزيع الملاحظين',Object.keys(S.proc).length?'موزّعون على '+Object.keys(S.proc).length+' فترات':'توزيع عادل على الفترات',null,'go','proctors')}</div><p class="note" style="margin-top:8px">تقارير اللجان ويوم الاختبار في أسفل الصفحة.</p></div><div class="card"><h3>إعدادات أرقام الجلوس</h3>
+ return `<div class="card"><h3>إعدادات أرقام الجلوس</h3>
  <div class="seg">${rad('set.seat','range','نطاق لكل صف',st.seat)}${rad('set.seat','seq','تسلسل للمدرسة كلها',st.seat)}${rad('set.seat','noor','الإبقاء على أرقام نور',st.seat)}</div>
  ${st.seat==='range'?`<div class="grid" style="margin-top:12px">${gs.map((g,i)=>`<label class="f">بداية ${esc(g)}<input type="number" data-start="${esc(g)}" value="${rangeStart(g,i)}"></label>`).join('')}</div>`:''}
  ${st.seat==='seq'?`<div class="grid" style="margin-top:12px">${inp('set.seqStart','يبدأ التسلسل من',st.seqStart,'number')}</div>`:''}
