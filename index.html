@@ -707,7 +707,7 @@ async function cloud(){
   setSave('محفوظ في حسابك');renderSeasons()
  }catch(e){setSave('محفوظ على هذا الجهاز')}
 }
-function fix(s){const b=blank();s.school={...b.school,...s.school};s.set={...b.set,...s.set};s.pset={...b.pset,...s.pset};s.pr={...b.pr,...s.pr,lc:{...b.pr.lc,...(s.pr||{}).lc}};if(!s.pr.fv){if(s.pr.frame==='edu')s.pr.frame='word';s.pr.fv=1}if(!Array.isArray(s.set.excl))s.set.excl=[];for(const k of['students','teachers','schedule','coms','slots'])s[k]=s[k]||[];s.corr=s.corr||{};s.proc=s.proc||{};s.att=s.att||{};s.inc=s.inc||[];s.follow=s.follow||{};if(s.lateLim==null)s.lateLim=15;if(s.ins==null)s.ins=DEF_INS;
+function fix(s){const b=blank();s.school={...b.school,...s.school};s.school.gender='b';for(const t of s.teachers||[])t.job=!t.job||/معلم/.test(t.job)?'معلم':'إداري';s.set={...b.set,...s.set};s.pset={...b.pset,...s.pset};s.pr={...b.pr,...s.pr,lc:{...b.pr.lc,...(s.pr||{}).lc}};if(!s.pr.fv){if(s.pr.frame==='edu')s.pr.frame='word';s.pr.fv=1}if(!Array.isArray(s.set.excl))s.set.excl=[];for(const k of['students','teachers','schedule','coms','slots'])s[k]=s[k]||[];s.corr=s.corr||{};s.proc=s.proc||{};s.att=s.att||{};s.inc=s.inc||[];s.follow=s.follow||{};if(s.lateLim==null)s.lateLim=15;if(s.ins==null)s.ins=DEF_INS;
  for(const t of s.teachers){if(!t.subs){t.subs=t.subjects?String(t.subjects).split(/[،,]/).map(x=>x.trim()).filter(Boolean).map(x=>({s:x,g:[]})):[];delete t.subjects}}
  if(s.schedule.some(e=>!e.slot)){for(const e of s.schedule){if(e.slot)continue;let sl=s.slots.find(x=>x.date===(e.date||'')&&+x.period===+(e.period||1));if(!sl){sl={id:uid(),date:e.date||'',period:+(e.period||1),start:''};s.slots.push(sl)}e.slot=sl.id;delete e.date;delete e.period}}
  return s}
@@ -786,8 +786,6 @@ V.school=()=>{const s=S.school,w=W();const empty=!S.students.length;
  <label class="f">الفصل الدراسي<select data-bind="school.term">${['الفصل الدراسي الأول','الفصل الدراسي الثاني','الفصل الدراسي الثالث','الدور الثاني'].map(t=>opt(t,t,s.term)).join('')}</select></label>
  ${inp('school.year','العام الدراسي (هجري)',s.year,'text','1448')}
  </div>
- <p class="note" style="margin:14px 0 6px">نوع المدرسة (تتبدّل الألفاظ في كل النماذج تلقائيًا)</p>
- <div class="seg">${rad('school.gender','b','بنين',s.gender)}${rad('school.gender','g','بنات',s.gender)}</div>
  <p class="note" style="margin:14px 0 6px">الشعار في وسط الترويسة (شعار وزارة التعليم افتراضيًا، ويمكنك استبداله)</p>
  <div class="row">${s.logo?`<img src="${esc(s.logo)}" alt="الشعار" style="height:56px;background:#fff;border-radius:6px;padding:4px">`:''}<label class="btn s">اختيار صورة<input type="file" accept="image/*" id="logoIn" class="hide"></label>${s.logo?'<button class="btn s" data-a="rmLogo">العودة للشعار الافتراضي</button>':''}</div>
  </div>
@@ -956,9 +954,9 @@ function defaultWork(){const s=S.school;const has=k=>!!s[{p:'principal',da:'depA
 
 V.teachers=()=>{const w=W(),gs=stageGrades(),E=ui.subEdit;
  return `<div class="card"><h3>${w.tchs==='المعلمين'?'المعلمون':'المعلمات'}</h3>
- <p class="note">الصق الأسماء دفعة واحدة (اسم في كل سطر)، ثم حدّد لكل ${w.tch==='المعلم'?'معلم':'معلمة'} المواد والصفوف التي ${w.tch==='المعلم'?'يدرّسها':'تدرّسها'}. منها تُعبّأ قرارات إعداد الأسئلة وبيان المصححين، ويُبنى توزيع الملاحظين.</p>
- <textarea id="tBulk" placeholder="أ. فيصل سعود العتيبي&#10;أ. زياد منيف السهلي"></textarea><button class="btn s" data-a="addTeachers" style="margin-top:8px">إضافة الأسماء</button>
- ${S.teachers.length?`<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>م</th><th>الاسم</th><th>العمل</th><th>ما ${w.tch==='المعلم'?'يدرّسه':'تدرّسه'}</th><th></th></tr></thead><tbody>${S.teachers.map((t,i)=>`<tr><td>${i+1}</td><td><input type="text" data-bind="teachers.${i}.name" value="${esc(t.name)}"></td><td><input type="text" data-bind="teachers.${i}.job" value="${esc(t.job||'')}" list="jobL" style="width:120px"></td><td>${(t.subs||[]).map((x,j)=>`<span class="chip">${esc(subTxt(x))}<button data-a="delSub" data-i="${i}" data-j="${j}" aria-label="حذف">✕</button></span>`).join('')}<button class="btn s" data-a="subEdit" data-i="${i}">+ مادة وصف</button>
+ <p class="note">الصق الأسماء دفعة واحدة (اسم في كل سطر) واختر النوع: معلم أو إداري، ثم حدّد لكل ${w.tch==='المعلم'?'معلم':'معلمة'} المواد والصفوف التي ${w.tch==='المعلم'?'يدرّسها':'تدرّسها'}. منها تُعبّأ قرارات إعداد الأسئلة وبيان المصححين، ويُبنى توزيع الملاحظين.</p>
+ <textarea id="tBulk" placeholder="أ. فيصل سعود العتيبي&#10;أ. زياد منيف السهلي"></textarea><div class="row" style="margin-top:8px;align-items:center"><label class="f" style="margin:0">النوع <select id="tType"><option>معلم</option><option>إداري</option></select></label><button class="btn s" data-a="addTeachers">إضافة الأسماء</button></div>
+ ${S.teachers.length?`<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>م</th><th>الاسم</th><th>العمل</th><th>ما ${w.tch==='المعلم'?'يدرّسه':'تدرّسه'}</th><th></th></tr></thead><tbody>${S.teachers.map((t,i)=>`<tr><td>${i+1}</td><td><input type="text" data-bind="teachers.${i}.name" value="${esc(t.name)}"></td><td><select data-bind="teachers.${i}.job" style="width:110px">${['معلم','إداري'].map(x=>`<option${(t.job||'معلم')===x?' selected':''}>${x}</option>`).join('')}</select></td><td>${t.job==='إداري'?'<span class="note">—</span>':''}${(t.subs||[]).map((x,j)=>`<span class="chip">${esc(subTxt(x))}<button data-a="delSub" data-i="${i}" data-j="${j}" aria-label="حذف">✕</button></span>`).join('')}${t.job==='إداري'?'':`<button class="btn s" data-a="subEdit" data-i="${i}">+ مادة وصف</button>`}
  ${E===i?`<div class="board" style="margin-top:8px"><label class="f">المادة<input type="text" id="subS" list="subjL"></label><div class="seg">${gs.map(g=>`<label><input type="checkbox" class="subG" value="${esc(g)}">${esc(g)}</label>`).join('')}</div><div class="row"><button class="btn s p" data-a="subAdd" data-i="${i}" data-more="0">إضافة وإغلاق</button><button class="btn s" data-a="subAdd" data-i="${i}" data-more="1">إضافة ومادة أخرى</button><button class="btn s" data-a="subEdit" data-i="-1">إلغاء</button></div></div>`:''}</td><td><button class="btn s" data-a="delT" data-i="${i}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`:''}
  <datalist id="subjL">${SUBJ.map(s=>`<option value="${esc(s)}">`).join('')}</datalist><datalist id="jobL"><option value="معلم"><option value="معلمة"><option value="وكيل"><option value="رائد نشاط"><option value="محضر مختبر"></datalist></div>${nextBtn('teachers')}`};
 
@@ -1431,7 +1429,7 @@ function demo(){const g=S.school.gender==='g';
 
 // ================= الأحداث =================
 function setPath(p,v){const k=p.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k.at(-1)]=v}
-const RERENDER=/^(pr\.|set\.ncom|lateLim|school\.gender|school\.stage|set\.|slots\.|teachers\.\d+\.exempt|pset\.)/;
+const RERENDER=/^(pr\.|set\.ncom|lateLim|school\.gender|school\.stage|set\.|slots\.|teachers\.\d+\.(exempt|job)|pset\.)/;
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset.bind||el.type==='radio'||el.type==='checkbox'||el.tagName==='SELECT')return;let v=el.value;if(el.type==='number')v=v===''?'':+v;setPath(el.dataset.bind,v);if(/^set\./.test(el.dataset.bind))S.stale=true;save();if(el.dataset.bind==='school.name')renderSteps()});
 document.addEventListener('change',e=>{const el=e.target;
  if(el.dataset.excl){const g=el.dataset.excl,x=S.set.excl=S.set.excl||[];if(el.checked){if(!x.includes(g))x.push(g)}else x.splice(x.indexOf(g),1);S.stale=true;save();render()}
@@ -1475,7 +1473,7 @@ const A={
  word(){saveWord()}
 };
 Object.assign(A,{
- addTeachers(){const L=$('#tBulk').value.split('\n').map(x=>x.trim()).filter(Boolean);for(const l of L){const[n,...s]=l.split(/[،,\t]/);S.teachers.push({id:uid(),name:n.trim(),job:S.school.gender==='g'?'معلمة':'معلم',subs:s.map(x=>x.trim()).filter(Boolean).map(x=>({s:x,g:[]})),phone:'',exempt:false})}save();render()},
+ addTeachers(){const L=$('#tBulk').value.split('\n').map(x=>x.trim()).filter(Boolean);for(const l of L){const[n,...s]=l.split(/[،,\t]/);S.teachers.push({id:uid(),name:n.trim(),job:$('#tType')?.value||'معلم',subs:s.map(x=>x.trim()).filter(Boolean).map(x=>({s:x,g:[]})),phone:'',exempt:false})}save();render()},
  delT(el){const t=S.teachers[+el.dataset.i];S.teachers.splice(+el.dataset.i,1);for(const c of S.work||[])c.members=c.members.filter(m=>m.who!==t.id);save();render()},
  pasteStu(){const L=$('#pNames').value.split('\n').map(x=>x.replace(/\t.*$/,'').trim()).filter(x=>/^[\u0600-\u06FF]/.test(x));if(!L.length){toast('لم نجد أسماء');return}const g=$('#pGrade').value,c=$('#pCls').value.trim()||'1';for(const n of L)S.students.push({id:uid(),name:n,nid:'',noor:'',phone:'',grade:g,cls:c});S.stale=true;save();render();toast('أُضيف '+L.length)},
  subEdit(el){ui.subEdit=+el.dataset.i;render();$('#subS')?.focus({preventScroll:true})},
