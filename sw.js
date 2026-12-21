@@ -1,5 +1,5 @@
 // عامل الخدمة: يحفظ نسخة من الأداة لتعمل دون إنترنت، ويجلب التحديثات في الخلفية
-const V = 'lj-202612211841';
+const V = 'lj-202612211843';
 const CORE = ['./', './index.html', './sync.js', './supabase.js', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
