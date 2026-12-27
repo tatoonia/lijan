@@ -1559,7 +1559,7 @@ const clsStu=k=>{const[g,c]=k.split('|');return srt(S.students.filter(s=>s.grade
 const fsList=v=>String(v||'').split(/[،,\n]/).map(x=>x.trim()).filter(Boolean);
 const tchs=()=>S.teachers.filter(t=>t.job!=='إداري');
 const tName=id=>S.teachers.find(t=>t.id===id)?.name||'';
-const ISL=/قرآن|إسلامي|اسلامي|تجويد|توحيد|فقه|حديث|تفسير/;const sMatch=(a,b)=>nSub(a)===nSub(b)||(ISL.test(a||'')&&ISL.test(b||''));
+const ISL=/قرآن|إسلامي|اسلامي|تجويد|توحيد|فقه|حديث|تفسير/;const DIG=/رقمي|حاسب|تقنية/;const sMatch=(a,b)=>nSub(a)===nSub(b)||(ISL.test(a||'')&&ISL.test(b||''))||(DIG.test(a||'')&&DIG.test(b||''));
 const canTeach=(t,sub,g)=>(t.subs||[]).some(x=>sMatch(x.s,sub)&&(!x.g?.length||x.g.includes(g)));
 function tPairs(tid){const o=[],A=S.tt.asg||{},ks=clsKeys();for(const k of ks)for(const[sub,t]of Object.entries(A[k]||{}))if(t===tid&&+(S.tt.plan[k.split('|')[0]]?.[sub])>0)o.push({k,sub});
  if(!o.length){const T=S.teachers.find(t=>t.id===tid);for(const x of T?.subs||[])for(const k of ks)if(!x.g?.length||x.g.includes(k.split('|')[0]))o.push({k,sub:x.s})}
@@ -1595,9 +1595,9 @@ GO.push('كشوف المتابعة','كشوف الغياب','الجدول الم
 
 // ===== الجدول المدرسي =====
 const TT_M={'الأول المتوسط':[5,5,3,6,4,4,2,2,2,1,0,1],'الثاني المتوسط':[5,5,3,6,4,4,2,2,2,1,0,1],'الثالث المتوسط':[5,4,2,6,4,4,2,2,2,1,2,1]};const TT_MS=['القرآن الكريم والدراسات الإسلامية','لغتي','الدراسات الاجتماعية','الرياضيات','العلوم','اللغة الإنجليزية','المهارات الرقمية','التربية الفنية','التربية البدنية والدفاع عن النفس','المهارات الحياتية والأسرية','التفكير الناقد','النشاط'];
-const ttOfficial=g=>TT_M[g]?Object.fromEntries(TT_MS.map((k,i)=>[k,TT_M[g][i]])):{...TT_DEF};
+const ttOfficial=g=>{let i=gOrd(g)-6;if(i<0||i>2)i=/متوسط/.test(g)?(/ثالث/.test(g)?2:/ثاني/.test(g)?1:/أول|اول/.test(g)?0:-1):-1;const k=['الأول المتوسط','الثاني المتوسط','الثالث المتوسط'][i];if(k)g=k;return TT_M[g]?Object.fromEntries(TT_MS.map((k,i)=>[k,TT_M[g][i]])):{...TT_DEF}};
 const TT_DEF={'لغتي':5,'الرياضيات':5,'العلوم':4,'اللغة الإنجليزية':4,'القرآن الكريم':3,'الدراسات الإسلامية':3,'الدراسات الاجتماعية':3,'المهارات الرقمية':2,'التفكير الناقد':1,'التربية الفنية':2,'التربية البدنية والدفاع عن النفس':2,'المهارات الحياتية والأسرية':1};
-const ttSubs=()=>{const set=new Set();for(const g of grades())for(const k of Object.keys(ttOfficial(g)))set.add(k);for(const g of Object.values(S.tt.plan||{}))for(const k of Object.keys(g||{}))set.add(k);for(const t of S.teachers)for(const x of t.subs||[]){const v=nSub(x.s);if(![...set].some(k=>sMatch(k,v)))set.add(v)}return [...set].filter(Boolean)};
+const ttSubs=()=>{const set=new Set();for(const g of grades())for(const k of Object.keys(ttOfficial(g)))set.add(k);const off=[...set];for(const g of Object.values(S.tt.plan||{}))for(const k of Object.keys(g||{})){if(set.has(k))continue;const used=Object.values(S.tt.plan).some(q=>+q?.[k]>0);if(!used&&off.some(o=>sMatch(o,k)))continue;set.add(k)}for(const t of S.teachers)for(const x of t.subs||[]){const v=nSub(x.s);if(![...set].some(k=>sMatch(k,v)))set.add(v)}return [...set].filter(Boolean)};
 const ttT=(k,sub)=>S.tt.asg?.[k]?.[sub]||'';
 function ttTeacherGrid(){const np=+S.tt.np||7,G={};for(const[k,gr]of Object.entries(S.tt.grid||{})){if(!clsKeys().includes(k))continue;(gr||[]).forEach((sub,s)=>{if(!sub||s>=5*np)return;const t=ttT(k,sub);if(!t)return;G[t]=G[t]||Array(5*np).fill(null);G[t][s]={k,sub}})}return G}
 function ttTable(cell,col){const np=+S.tt.np||7;return `<table class="fl flg ttg" style="--k:${col}"><thead><tr><th style="width:11%">اليوم</th>${[...Array(np)].map((_,q)=>hc('الحصة '+'<br>'+(q+1),q)).join('')}</tr></thead><tbody>${DAYS5.map((d,di)=>`<tr><th class="${di%2?'fg1':'fb1'}">${d}</th>${[...Array(np)].map((_,q)=>`<td>${cell(di*np+q)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
@@ -1619,7 +1619,7 @@ function ttGen(){const np=+S.tt.np||7,NS=5*np,L=ttNeed(),ks=clsKeys();let best=n
 function ttConf(){const np=+S.tt.np||7,m={},bad=new Set();for(const[k,gr]of Object.entries(S.tt.grid||{}))(gr||[]).forEach((sub,s)=>{if(!sub)return;const t=ttT(k,sub);if(!t)return;const key=t+'|'+s;if(m[key]){bad.add(k+'|'+s);bad.add(m[key]+'|'+s)}else m[key]=k});return bad}
 const ttLeft=k=>{const g=k.split('|')[0],gr=S.tt.grid[k]||[],o={};for(const[sub,n]of Object.entries(S.tt.plan[g]||{}))if(+n>0)o[sub]=+n-gr.filter(x=>x===sub).length;return o};
 
-V.timetable=()=>{const gs=grades(),ks=clsKeys(),T=S.tt,np=+T.np||7;for(const g of gs)if(!T.plan[g]||!Object.keys(T.plan[g]).length){T.plan[g]=ttOfficial(g);save()}if(!gs.length||!tchs().length)return `<div class="card"><h3>الجدول المدرسي</h3><div class="warn">يحتاج الجدول إلى الطلاب (لمعرفة الفصول) والمعلمين بموادهم.</div><div class="row"><a class="btn p" href="#students">الطلاب</a><a class="btn" href="#teachers">المعلمون</a></div></div>`;
+V.timetable=()=>{const gs=grades(),ks=clsKeys(),T=S.tt,np=+T.np||7;for(const g of gs)if(!Object.values(T.plan[g]||{}).some(v=>+v>0)){T.plan[g]={...(T.plan[g]||{}),...ttOfficial(g)};save()}if(!gs.length||!tchs().length)return `<div class="card"><h3>الجدول المدرسي</h3><div class="warn">يحتاج الجدول إلى الطلاب (لمعرفة الفصول) والمعلمين بموادهم.</div><div class="row"><a class="btn p" href="#students">الطلاب</a><a class="btn" href="#teachers">المعلمون</a></div></div>`;
  const subs=ttSubs();const ld={};for(const t of tchs())ld[t.id]=0;for(const k of ks){const g=k.split('|')[0];for(const[sub,n]of Object.entries(T.plan[g]||{})){const t=ttT(k,sub);if(t&&+n>0)ld[t]=(ld[t]||0)+ +n}}
  const L=ttNeed(),placed=Object.values(T.grid||{}).reduce((a,g)=>a+(g||[]).filter(Boolean).length,0);const bad=ttConf();
  const cur=ks.includes(ui.ttc)?ui.ttc:ks[0];ui.ttc=cur;const left=ttLeft(cur);const cg=cur.split('|')[0];const gr=T.grid[cur]||[];
