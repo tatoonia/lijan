@@ -1453,7 +1453,7 @@ function demo(){const g=S.school.gender==='g';
  const base=new Date();base.setDate(base.getDate()+14);S.slots=[];S.schedule=[];let d=new Date(base);
  const plan=[[['لغتي','لغتي','لغتي']],[['الرياضيات','الرياضيات','الرياضيات']],[['العلوم','العلوم','العلوم']],[['اللغة الإنجليزية','اللغة الإنجليزية','اللغة الإنجليزية']]];
  plan.forEach(day=>{while(d.getDay()===5||d.getDay()===6)d.setDate(d.getDate()+1);day.forEach((subs,pi)=>{const sl={id:uid(),date:ds(d),period:pi+1,start:pi?'10:00':'07:30'};S.slots.push(sl);subs.forEach((sub,gi)=>S.schedule.push({id:uid(),slot:sl.id,grade:GG[gi],subject:sub,dur:sugDur(GG[gi],sub),central:sub==='الرياضيات'&&gi===2}))});d.setDate(d.getDate()+1)});
- S.set={...S.set,cap:20,mode:'mix3',cols:6};S.coms=[];generate();{const P=clsPlaces();S.coms.forEach((c,i)=>c.place=P[i]||('قاعة '+(i+1)))}S.work=defaultWork();S.corr={};autoCorr();distribute();S.tt={np:7,plan:{},asg:{},grid:{}};for(const g of grades())S.tt.plan[g]={...TT_DEF};ttAutoAsg();ttGen();save()}
+ S.set={...S.set,cap:20,mode:'mix3',cols:6};S.coms=[];generate();{const P=clsPlaces();S.coms.forEach((c,i)=>c.place=P[i]||('قاعة '+(i+1)))}S.work=defaultWork();S.corr={};autoCorr();distribute();S.tt={np:7,plan:{},asg:{},grid:{}};for(const g of grades())S.tt.plan[g]=ttOfficial(g);ttAutoAsg();ttGen();save()}
 
 // ================= الأحداث =================
 function setPath(p,v){const k=p.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k.at(-1)]=v}
@@ -1559,7 +1559,8 @@ const clsStu=k=>{const[g,c]=k.split('|');return srt(S.students.filter(s=>s.grade
 const fsList=v=>String(v||'').split(/[،,\n]/).map(x=>x.trim()).filter(Boolean);
 const tchs=()=>S.teachers.filter(t=>t.job!=='إداري');
 const tName=id=>S.teachers.find(t=>t.id===id)?.name||'';
-const canTeach=(t,sub,g)=>(t.subs||[]).some(x=>nSub(x.s)===nSub(sub)&&(!x.g?.length||x.g.includes(g)));
+const ISL=/قرآن|إسلامي|اسلامي|تجويد|توحيد|فقه|حديث|تفسير/;const sMatch=(a,b)=>nSub(a)===nSub(b)||(ISL.test(a||'')&&ISL.test(b||''));
+const canTeach=(t,sub,g)=>(t.subs||[]).some(x=>sMatch(x.s,sub)&&(!x.g?.length||x.g.includes(g)));
 function tPairs(tid){const o=[],A=S.tt.asg||{},ks=clsKeys();for(const k of ks)for(const[sub,t]of Object.entries(A[k]||{}))if(t===tid&&+(S.tt.plan[k.split('|')[0]]?.[sub])>0)o.push({k,sub});
  if(!o.length){const T=S.teachers.find(t=>t.id===tid);for(const x of T?.subs||[])for(const k of ks)if(!x.g?.length||x.g.includes(k.split('|')[0]))o.push({k,sub:x.s})}
  return o.sort((a,b)=>ks.indexOf(a.k)-ks.indexOf(b.k))}
@@ -1593,8 +1594,10 @@ Object.assign(DICO,{fDaily:'follow',fPeriod:'stats',fFinal:'corr',fBlank:'blank'
 GO.push('كشوف المتابعة','كشوف الغياب','الجدول المدرسي');Object.assign(GIC,{'كشوف المتابعة':'follow','كشوف الغياب':'abs','الجدول المدرسي':'schedule'});
 
 // ===== الجدول المدرسي =====
+const TT_M={'الأول المتوسط':[5,5,3,6,4,4,2,2,2,1,0,1],'الثاني المتوسط':[5,5,3,6,4,4,2,2,2,1,0,1],'الثالث المتوسط':[5,4,2,6,4,4,2,2,2,1,2,1]};const TT_MS=['القرآن الكريم والدراسات الإسلامية','لغتي','الدراسات الاجتماعية','الرياضيات','العلوم','اللغة الإنجليزية','المهارات الرقمية','التربية الفنية','التربية البدنية والدفاع عن النفس','المهارات الحياتية والأسرية','التفكير الناقد','النشاط'];
+const ttOfficial=g=>TT_M[g]?Object.fromEntries(TT_MS.map((k,i)=>[k,TT_M[g][i]])):{...TT_DEF};
 const TT_DEF={'لغتي':5,'الرياضيات':5,'العلوم':4,'اللغة الإنجليزية':4,'القرآن الكريم':3,'الدراسات الإسلامية':3,'الدراسات الاجتماعية':3,'المهارات الرقمية':2,'التفكير الناقد':1,'التربية الفنية':2,'التربية البدنية والدفاع عن النفس':2,'المهارات الحياتية والأسرية':1};
-const ttSubs=()=>{const set=new Set(Object.keys(TT_DEF));for(const g of Object.values(S.tt.plan||{}))for(const k of Object.keys(g||{}))set.add(k);for(const t of S.teachers)for(const x of t.subs||[])set.add(nSub(x.s));return [...set].filter(Boolean)};
+const ttSubs=()=>{const set=new Set();for(const g of grades())for(const k of Object.keys(ttOfficial(g)))set.add(k);for(const g of Object.values(S.tt.plan||{}))for(const k of Object.keys(g||{}))set.add(k);for(const t of S.teachers)for(const x of t.subs||[]){const v=nSub(x.s);if(![...set].some(k=>sMatch(k,v)))set.add(v)}return [...set].filter(Boolean)};
 const ttT=(k,sub)=>S.tt.asg?.[k]?.[sub]||'';
 function ttTeacherGrid(){const np=+S.tt.np||7,G={};for(const[k,gr]of Object.entries(S.tt.grid||{})){if(!clsKeys().includes(k))continue;(gr||[]).forEach((sub,s)=>{if(!sub||s>=5*np)return;const t=ttT(k,sub);if(!t)return;G[t]=G[t]||Array(5*np).fill(null);G[t][s]={k,sub}})}return G}
 function ttTable(cell,col){const np=+S.tt.np||7;return `<table class="fl flg ttg" style="--k:${col}"><thead><tr><th style="width:11%">اليوم</th>${[...Array(np)].map((_,q)=>hc('الحصة '+'<br>'+(q+1),q)).join('')}</tr></thead><tbody>${DAYS5.map((d,di)=>`<tr><th class="${di%2?'fg1':'fb1'}">${d}</th>${[...Array(np)].map((_,q)=>`<td>${cell(di*np+q)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
@@ -1616,11 +1619,11 @@ function ttGen(){const np=+S.tt.np||7,NS=5*np,L=ttNeed(),ks=clsKeys();let best=n
 function ttConf(){const np=+S.tt.np||7,m={},bad=new Set();for(const[k,gr]of Object.entries(S.tt.grid||{}))(gr||[]).forEach((sub,s)=>{if(!sub)return;const t=ttT(k,sub);if(!t)return;const key=t+'|'+s;if(m[key]){bad.add(k+'|'+s);bad.add(m[key]+'|'+s)}else m[key]=k});return bad}
 const ttLeft=k=>{const g=k.split('|')[0],gr=S.tt.grid[k]||[],o={};for(const[sub,n]of Object.entries(S.tt.plan[g]||{}))if(+n>0)o[sub]=+n-gr.filter(x=>x===sub).length;return o};
 
-V.timetable=()=>{const gs=grades(),ks=clsKeys(),T=S.tt,np=+T.np||7;if(!gs.length||!tchs().length)return `<div class="card"><h3>الجدول المدرسي</h3><div class="warn">يحتاج الجدول إلى الطلاب (لمعرفة الفصول) والمعلمين بموادهم.</div><div class="row"><a class="btn p" href="#students">الطلاب</a><a class="btn" href="#teachers">المعلمون</a></div></div>`;
+V.timetable=()=>{const gs=grades(),ks=clsKeys(),T=S.tt,np=+T.np||7;for(const g of gs)if(!T.plan[g]||!Object.keys(T.plan[g]).length){T.plan[g]=ttOfficial(g);save()}if(!gs.length||!tchs().length)return `<div class="card"><h3>الجدول المدرسي</h3><div class="warn">يحتاج الجدول إلى الطلاب (لمعرفة الفصول) والمعلمين بموادهم.</div><div class="row"><a class="btn p" href="#students">الطلاب</a><a class="btn" href="#teachers">المعلمون</a></div></div>`;
  const subs=ttSubs();const ld={};for(const t of tchs())ld[t.id]=0;for(const k of ks){const g=k.split('|')[0];for(const[sub,n]of Object.entries(T.plan[g]||{})){const t=ttT(k,sub);if(t&&+n>0)ld[t]=(ld[t]||0)+ +n}}
  const L=ttNeed(),placed=Object.values(T.grid||{}).reduce((a,g)=>a+(g||[]).filter(Boolean).length,0);const bad=ttConf();
  const cur=ks.includes(ui.ttc)?ui.ttc:ks[0];ui.ttc=cur;const left=ttLeft(cur);const cg=cur.split('|')[0];const gr=T.grid[cur]||[];
- return `<div class="card"><div class="row" style="justify-content:space-between"><h3>١. الخطة الأسبوعية (عدد الحصص لكل مادة)</h3><div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">الحصص في اليوم<select data-bind="tt.np">${[5,6,7,8].map(n=>opt(n,n,np)).join('')}</select></label><button class="btn s" data-a="ttPlanDef">تعبئة مقترحة</button></div></div><p class="note">الدوام ٥ أيام (الأحد إلى الخميس) × ${np} حصص = ${5*np} حصة للفصل. التعبئة المقترحة تقديرية، فعدّلها حسب خطة مدرستك.</p>
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h3>١. الخطة الأسبوعية (عدد الحصص لكل مادة)</h3><div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">الحصص في اليوم<select data-bind="tt.np">${[5,6,7,8].map(n=>opt(n,n,np)).join('')}</select></label><button class="btn s" data-a="ttPlanDef">الخطة الدراسية الرسمية</button></div></div><p class="note">الدوام ٥ أيام (الأحد إلى الخميس) × ${np} حصص = ${5*np} حصة للفصل. الأعداد من الخطة الدراسية للمرحلة المتوسطة (المجموع ٣٥ حصة لكل صف). مادة «النشاط» تختار لها المعلم بنفسك.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>المادة</th>${gs.map(g=>`<th style="color:${gC(g)}">${esc(shG(g))}</th>`).join('')}</tr></thead><tbody>${subs.map(sub=>`<tr><td><b>${esc(sub)}</b></td>${gs.map(g=>`<td><input type="number" min="0" max="10" data-ttp="${esc(g)}|${esc(sub)}" value="${esc(T.plan[g]?.[sub]??'')}" style="width:80px"></td>`).join('')}</tr>`).join('')}<tr><td><b>المجموع</b></td>${gs.map(g=>{const n=Object.values(T.plan[g]||{}).reduce((a,v)=>a+(+v||0),0);return `<td><b style="color:${n>5*np?'var(--acc)':'inherit'}">${n} / ${5*np}</b></td>`}).join('')}</tr></tbody></table></div>
  <div class="row" style="margin-top:8px"><input type="text" id="ttNewSub" placeholder="إضافة مادة أخرى" style="max-width:260px"><button class="btn s" data-a="ttAddSub">إضافة</button></div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3>٢. إسناد المواد للمعلمين</h3><button class="btn s" data-a="ttAsg">إسناد تلقائي</button></div><p class="note">الإسناد التلقائي يختار من يدرّس المادة لهذا الصف حسب بيانات المعلمين، ويوازن النصاب بينهم، ولا يغيّر ما اخترته بنفسك.</p>
@@ -1643,7 +1646,7 @@ V.fsheets=()=>`<div class="card"><h3>كشوف المتابعة</h3><p class="not
 V.asheets=()=>`<div class="card"><h3>كشوف الغياب</h3><p class="note">كشوف ورقية لمتابعة غياب الطلاب: أسبوعي بحصص كل يوم (${+S.tt.np||7} حصص)، وشهري بأيام الدراسة في الشهر الهجري، وكشف لكل معلم بفصوله. عند الطباعة تختار الفصل أو المعلم.</p></div>`;
 
 Object.assign(A,{
- async ttPlanDef(){const has=Object.values(S.tt.plan).some(g=>Object.values(g||{}).some(v=>+v>0));if(has&&!await ask('ستُستبدل أعداد الحصص الحالية بالخطة المقترحة. متابعة؟'))return;for(const g of grades())S.tt.plan[g]={...TT_DEF};save();render();toast('تمت التعبئة، فراجع الأعداد')},
+ async ttPlanDef(){const has=Object.values(S.tt.plan).some(g=>Object.values(g||{}).some(v=>+v>0));if(has&&!await ask('ستُستبدل أعداد الحصص الحالية بالخطة الدراسية الرسمية. متابعة؟'))return;for(const g of grades())S.tt.plan[g]=ttOfficial(g);save();render();toast('تمت تعبئة الخطة الدراسية')},
  ttAddSub(){const v=($('#ttNewSub')?.value||'').trim();if(!v)return;for(const g of grades()){S.tt.plan[g]=S.tt.plan[g]||{};if(S.tt.plan[g][v]==null)S.tt.plan[g][v]=0}save();render()},
  ttAsg(){ttAutoAsg();save();render();toast('تم الإسناد')},
  async ttGen(){if(Object.values(S.tt.grid).some(g=>(g||[]).some(Boolean))&&!await ask('سيُعاد توزيع كل الحصص، وتضيع تعديلاتك اليدوية. متابعة؟'))return;const u=ttGen();save();render();toast(u?`بقيت ${u} حصص لم تُوزّع، فوزّعها يدويًا`:'تم التوزيع دون تعارض')},
